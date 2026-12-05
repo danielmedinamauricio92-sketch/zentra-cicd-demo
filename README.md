@@ -49,6 +49,21 @@ npm run build
 
 Las pruebas cubren el filtro de marca y los enlaces a fichas, la existencia de las fotos, el estado alternativo ante una imagen fallida, los tres acabados del GLB y la activación del visor bajo demanda. Para revisar la entrega en el navegador, filtrá por marca, abrí una ficha y seguí el enlace a la vista 3D. Probá rotar el modelo y cambiar de acabado.
 
-## Recursos
+## Validación de la base para CI/CD
+
+El 5 de diciembre de 2026 se actualizó Next.js de la versión instalada 16.4.2
+a 16.4.5 para corregir los avisos de seguridad detectados por npm. Se fijaron
+las versiones de `next` y `eslint-config-next` y se actualizó el lockfile.
+
+Comprobaciones ejecutadas después de la actualización:
+
+- `npm run test:demos`: 5 pruebas aprobadas.
+- `npm run build`: compilación de producción y generación de páginas correctas.
+- `npm audit --omit=dev`: 0 vulnerabilidades conocidas en dependencias de producción
+  al momento de la consulta. Esta auditoría no reemplaza SAST ni DAST.
+
+La imagen Docker todavía debe construirse y probarse con Docker Desktop en ejecución.
+
+## Créditos de los recursos
 
 Las fotos provienen del catálogo original de Zentra. El modelo 3D de referencia Materials Variants Shoe es de Shopify (2021) y se distribuye bajo [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [Modelo y captura originales](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/MaterialsVariantsShoe)
