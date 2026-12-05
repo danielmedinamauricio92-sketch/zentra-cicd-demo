@@ -1,0 +1,32 @@
+Validación del cluster local - 5 de diciembre de 2026
+Contexto: kind-zentra-local. Credenciales locales excluidas del repositorio.
+
+Comando: kubectl get nodes -o wide
+NAME                         STATUS   ROLES           AGE     VERSION   INTERNAL-IP   EXTERNAL-IP   OS-IMAGE                       KERNEL-VERSION                              CONTAINER-RUNTIME
+zentra-local-control-plane   Ready    control-plane   2m11s   v1.36.4   172.19.0.3    <none>        Debian GNU/Linux 13 (trixie)   6.18.33.2-microsoft-standard-WSL2 (amd64)   containerd://2.3.4
+zentra-local-worker          Ready    <none>          119s    v1.36.4   172.19.0.2    <none>        Debian GNU/Linux 13 (trixie)   6.18.33.2-microsoft-standard-WSL2 (amd64)   containerd://2.3.4
+Comando: kubectl get pods --all-namespaces -o wide
+NAMESPACE            NAME                                                 READY   STATUS      RESTARTS   AGE    IP           NODE                         NOMINATED NODE   READINESS GATES
+default              comprobar-dns-ws89x                                  0/1     Completed   0          85s    10.244.1.2   zentra-local-worker          <none>           <none>
+kube-system          coredns-589f44dc88-j9ccv                             1/1     Running     0          2m2s   10.244.0.2   zentra-local-control-plane   <none>           <none>
+kube-system          coredns-589f44dc88-p97rw                             1/1     Running     0          2m2s   10.244.0.3   zentra-local-control-plane   <none>           <none>
+kube-system          etcd-zentra-local-control-plane                      1/1     Running     0          2m8s   172.19.0.3   zentra-local-control-plane   <none>           <none>
+kube-system          kindnet-wmzcp                                        1/1     Running     0          2m2s   172.19.0.3   zentra-local-control-plane   <none>           <none>
+kube-system          kindnet-xwcbd                                        1/1     Running     0          119s   172.19.0.2   zentra-local-worker          <none>           <none>
+kube-system          kube-apiserver-zentra-local-control-plane            1/1     Running     0          2m8s   172.19.0.3   zentra-local-control-plane   <none>           <none>
+kube-system          kube-controller-manager-zentra-local-control-plane   1/1     Running     0          2m8s   172.19.0.3   zentra-local-control-plane   <none>           <none>
+kube-system          kube-proxy-2zkhq                                     1/1     Running     0          2m2s   172.19.0.3   zentra-local-control-plane   <none>           <none>
+kube-system          kube-proxy-ws8qr                                     1/1     Running     0          119s   172.19.0.2   zentra-local-worker          <none>           <none>
+kube-system          kube-scheduler-zentra-local-control-plane            1/1     Running     0          2m8s   172.19.0.3   zentra-local-control-plane   <none>           <none>
+local-path-storage   local-path-provisioner-56c4685b7c-sgccg              1/1     Running     0          2m2s   10.244.0.4   zentra-local-control-plane   <none>           <none>
+Comando: kubectl get job comprobar-dns
+NAME            STATUS     COMPLETIONS   DURATION   AGE
+comprobar-dns   Complete   1/1           12s        87s
+Comando: kubectl logs job/comprobar-dns
+Server:		10.96.0.10
+Address:	10.96.0.10:53
+
+Name:	kubernetes.default.svc.cluster.local
+Address: 10.96.0.1
+
+El Job de DNS se eliminó después de guardar sus resultados. Los nodos quedaron en ejecución.

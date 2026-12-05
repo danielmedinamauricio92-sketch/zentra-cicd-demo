@@ -12,6 +12,7 @@ La idea es tomar esta aplicación y automatizar sus pruebas, la construcción de
 | Docker multi-stage | Construido y probado. |
 | Pruebas y build en GitHub Actions | Funcionando. |
 | Publicación de la imagen en GHCR | Imagen pública, descargada sin credenciales y probada localmente. |
+| Cluster local con kind | Dos nodos en estado Ready y prueba de DNS aprobada. |
 | Terraform | Pendiente. |
 | Kubernetes: Deployment, Service, Ingress y HPA | Pendiente. |
 | SAST y DAST | Pendiente. |
@@ -109,6 +110,57 @@ Los archivos de esta etapa están en [evidence/registry](evidence/registry):
 - [pull.txt](evidence/registry/pull.txt), [smoke.txt](evidence/registry/smoke.txt) y [runtime.txt](evidence/registry/runtime.txt): logs descargados del artifact de GitHub Actions.
 - [pull-anonymous.txt](evidence/registry/pull-anonymous.txt): descarga local sin credenciales.
 - [local-validation.txt](evidence/registry/local-validation.txt) y [local-runtime.txt](evidence/registry/local-runtime.txt): resultado y arranque de la imagen descargada.
+
+## Cluster local de Kubernetes
+
+El entorno se llama `zentra-local`. El archivo [infra/kind/cluster.yaml](infra/kind/cluster.yaml) configura un nodo de control y un worker, usando kind 0.33.0 y Kubernetes 1.36.4. Los nodos son contenedores Docker, no máquinas contratadas en una nube.
+
+Estos comandos son para PowerShell en Windows x64, desde la raíz del repo. Necesitás Docker Desktop iniciado y `kubectl`; en esta máquina usamos kubectl 1.36.1.
+
+```powershell
+./scripts/instalar-kind.ps1
+New-Item -ItemType Directory -Path .local -Force | Out-Null
+./.tools/kind.exe create cluster --name zentra-local --config infra/kind/cluster.yaml --kubeconfig .local/kubeconfig --wait 180s
+```
+
+El [instalador](scripts/instalar-kind.ps1) descarga kind desde su repositorio oficial, comprueba el SHA-256 y guarda el ejecutable en `.tools`. No modifica el PATH del sistema. En Linux o macOS se puede instalar la misma versión siguiendo la [guía de kind](https://kind.sigs.k8s.io/docs/user/quick-start/) y usar `kind` en lugar de `./.tools/kind.exe`.
+
+Las credenciales del cluster quedan en `.local/kubeconfig`. Tanto `.local` como `.tools` están excluidas de Git y del contexto Docker. Los comandos indican el archivo y el contexto de forma explícita para trabajar sobre este cluster.
+
+Para comprobar que los nodos están disponibles:
+
+```powershell
+kubectl --kubeconfig .local/kubeconfig --context kind-zentra-local wait --for=condition=Ready nodes --all --timeout=180s
+kubectl --kubeconfig .local/kubeconfig --context kind-zentra-local get nodes -o wide
+kubectl --kubeconfig .local/kubeconfig --context kind-zentra-local get pods --all-namespaces
+```
+
+Los dos nodos deben aparecer como `Ready`. Para probar la resolución de nombres dentro de Kubernetes:
+
+```powershell
+kubectl --kubeconfig .local/kubeconfig --context kind-zentra-local apply -f infra/kind/comprobar-dns.yaml
+kubectl --kubeconfig .local/kubeconfig --context kind-zentra-local wait --for=condition=complete job/comprobar-dns --timeout=150s
+kubectl --kubeconfig .local/kubeconfig --context kind-zentra-local logs job/comprobar-dns
+kubectl --kubeconfig .local/kubeconfig --context kind-zentra-local delete job comprobar-dns
+```
+
+Ese Job ejecuta una consulta DNS con BusyBox y debe resolver `kubernetes.default.svc.cluster.local`. Es una carga temporal de comprobación; no despliega Zentra.
+
+La comprobación del 5 de diciembre de 2026 pasó: los dos nodos quedaron en `Ready`, los componentes del sistema estaban disponibles y el Job de DNS terminó con `Complete 1/1`. Después de guardar los logs eliminé el Job de prueba.
+
+- [Creación del cluster](evidence/kubernetes/creacion-cluster.txt).
+- [Nodos, componentes y resultado de DNS](evidence/kubernetes/validacion.txt).
+- [Versiones de las herramientas y contenedores de los nodos](evidence/kubernetes/herramientas.txt).
+
+La API de Kubernetes escucha solo en `127.0.0.1`. Los puertos locales 8080 y 8443 están reservados para los NodePorts 30080 y 30443 del acceso web que configuraremos después. Por ahora no hay un Ingress ni una aplicación sirviendo en esos puertos.
+
+Para eliminar el entorno cuando no lo uses:
+
+```powershell
+./.tools/kind.exe delete cluster --name zentra-local --kubeconfig .local/kubeconfig
+```
+
+Esto elimina los dos nodos y lo que se haya desplegado dentro del cluster. Terraform todavía está pendiente; en esta etapa la creación se hace con kind.
 
 ## Capturas de las validaciones
 

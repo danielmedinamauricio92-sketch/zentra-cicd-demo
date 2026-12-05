@@ -6,3 +6,5 @@ out
 .git
 *.log
 evidence
+.tools
+.local

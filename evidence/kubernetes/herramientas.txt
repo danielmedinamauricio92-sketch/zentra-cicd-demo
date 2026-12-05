@@ -1,0 +1,6 @@
+kind v0.33.0 go1.26.7 windows/amd64
+Client Version: v1.36.1
+Kustomize Version: v5.8.1
+Docker=29.9.2 CPUs=16 MemoryBytes=7975100416
+zentra-local-control-plane | kindest/node:v1.36.4 | Up 2 minutes | 127.0.0.1:53772->6443/tcp, 127.0.0.1:8080->30080/tcp, 127.0.0.1:8443->30443/tcp
+zentra-local-worker | kindest/node:v1.36.4 | Up 2 minutes | 

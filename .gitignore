@@ -40,4 +40,8 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
+# Herramientas y credenciales del entorno local
+/.tools/
+/.local/
+
 .vercel
