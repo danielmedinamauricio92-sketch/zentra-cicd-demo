@@ -13,7 +13,7 @@ El proyecto se desarrolla por etapas. La siguiente tabla distingue los component
 | Aplicación y repositorio independiente | Disponible: código, recursos locales y pruebas automatizadas. |
 | Docker multi-stage | Validado: imagen con salida standalone, pruebas y compilación durante el build, ejecución sin root y comprobaciones HTTP. |
 | Terraform | Pendiente: infraestructura parametrizable y organizada en módulos. |
-| Pipeline CI/CD | CI definido con pruebas y build en GitHub Actions; pendiente validar su primera ejecución. Publicación de imágenes, provisionamiento y despliegue pendientes. |
+| Pipeline CI/CD | CI validado en GitHub Actions: instalación, pruebas, build y conservación de logs. Publicación de imágenes, provisionamiento y despliegue pendientes. |
 | Kubernetes | Pendiente: Deployment, Service, Ingress y HPA. |
 | SAST y DAST | Pendiente: análisis estático y análisis de la aplicación desplegada. |
 | Prometheus y Grafana | Pendiente: recolección de métricas y dashboards. |
@@ -107,7 +107,7 @@ En un runner Ubuntu con Node.js 22 realiza los siguientes controles:
 
 Los comandos se ejecutan con Bash y propagación de errores en los pipes: guardar la salida con `tee` no oculta una falla de npm. Si falla una instalación o una prueba, los pasos posteriores de validación no continúan. El workflow tiene permisos de lectura sobre el código, no requiere secretos y utiliza las acciones fijadas a un commit específico.
 
-Para validar una ejecución, abrir **Actions > Zentra CI**, seleccionar el commit y comprobar que el trabajo **Tests and production build** termina correctamente. Sus pasos permiten revisar el resultado de las pruebas y la compilación; los logs también se pueden descargar desde **Artifacts**. La primera ejecución todavía está pendiente de validación.
+Para validar una ejecución, abrir **Actions > Zentra CI**, seleccionar el commit y comprobar que el trabajo **Tests and production build** termina correctamente. Sus pasos permiten revisar el resultado de las pruebas y la compilación; los logs también se pueden descargar desde **Artifacts**. La [primera ejecución validada](https://github.com/danielmedinamauricio92-sketch/zentra-cicd-demo/actions/runs/47552219164), correspondiente al commit `8b1d422`, terminó con resultado `success`.
 
 Este workflow verifica la aplicación. La publicación de imágenes y el despliegue se incorporarán en las siguientes etapas. No hay una regla de protección de rama configurada por este archivo; un workflow fallido por sí solo no impide fusionar cambios.
 
@@ -139,7 +139,13 @@ Evidencias de la imagen Docker validada el 5 de diciembre de 2026:
 
 La instalación completa, que incluye herramientas de desarrollo, reportó avisos de seguridad durante la primera construcción. Después de eliminar esas dependencias, npm reportó cero vulnerabilidades conocidas en las dependencias de producción. La revisión de las herramientas de desarrollo queda pendiente para la etapa de seguridad; no se considera validada la seguridad completa del proyecto ni de la imagen base.
 
-Faltan los enlaces a ejecuciones del pipeline, la imagen publicada, el despliegue Kubernetes, los resultados SAST/DAST y las capturas de métricas. Se incorporarán al validar cada componente.
+Evidencias de integración continua:
+
+- [Ejecución de Zentra CI aprobada](https://github.com/danielmedinamauricio92-sketch/zentra-cicd-demo/actions/runs/47552219164): instalación, pruebas y compilación exitosas en GitHub Actions.
+- [Artifact con logs](https://github.com/danielmedinamauricio92-sketch/zentra-cicd-demo/actions/runs/47552219164/artifacts/15946116848): `ci-logs-47552219164-1`, con vencimiento el 4 de enero de 2027; GitHub puede solicitar inicio de sesión para descargarlo.
+- [Registro de la ejecución](evidence/ci/first-run.json): estado, commit, fechas e identificador del artifact obtenidos de la API de GitHub.
+
+Faltan la imagen publicada, el despliegue Kubernetes, los resultados SAST/DAST y las capturas de métricas. Se incorporarán al validar cada componente.
 
 ## Informe de entrega
 

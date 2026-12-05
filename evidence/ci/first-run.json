@@ -1,0 +1,20 @@
+{
+  "workflow": "Zentra CI",
+  "run_id": 47552219164,
+  "run_url": "https://github.com/danielmedinamauricio92-sketch/zentra-cicd-demo/actions/runs/47552219164",
+  "event": "push",
+  "head_sha": "8b1d4225092f925fb3f13fa34977aa0b424ae760",
+  "status": "completed",
+  "conclusion": "success",
+  "created_at": "2026-12-05T18:11:32Z",
+  "updated_at": "2026-12-05T18:12:31Z",
+  "artifacts": [
+    {
+      "name": "ci-logs-47552219164-1",
+      "id": 15946116848,
+      "expired": false,
+      "expires_at": "2027-01-04T18:12:26Z"
+    }
+  ],
+  "source": "GitHub Actions REST API"
+}
