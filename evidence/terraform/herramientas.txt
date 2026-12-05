@@ -1,0 +1,3 @@
+Terraform v1.17.3
+on windows_amd64
+

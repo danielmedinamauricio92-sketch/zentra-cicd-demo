@@ -44,4 +44,13 @@ next-env.d.ts
 /.tools/
 /.local/
 
+# Estado, planes y configuración local de Terraform
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+*.tfvars.json
+crash.log
+
 .vercel

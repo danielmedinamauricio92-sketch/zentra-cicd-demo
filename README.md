@@ -13,7 +13,7 @@ La idea es tomar esta aplicación y automatizar sus pruebas, la construcción de
 | Pruebas y build en GitHub Actions | Funcionando. |
 | Publicación de la imagen en GHCR | Imagen pública, descargada sin credenciales y probada localmente. |
 | Cluster local con kind | Dos nodos en estado Ready y prueba de DNS aprobada. |
-| Terraform | Pendiente. |
+| Terraform | Cluster creado con un módulo y variables; segundo plan sin cambios. |
 | Kubernetes: Deployment, Service, Ingress y HPA | Pendiente. |
 | SAST y DAST | Pendiente. |
 | Prometheus y Grafana | Pendiente. |
@@ -111,23 +111,55 @@ Los archivos de esta etapa están en [evidence/registry](evidence/registry):
 - [pull-anonymous.txt](evidence/registry/pull-anonymous.txt): descarga local sin credenciales.
 - [local-validation.txt](evidence/registry/local-validation.txt) y [local-runtime.txt](evidence/registry/local-runtime.txt): resultado y arranque de la imagen descargada.
 
-## Cluster local de Kubernetes
+## Crear el entorno con Terraform
 
-El entorno se llama `zentra-local`. El archivo [infra/kind/cluster.yaml](infra/kind/cluster.yaml) configura un nodo de control y un worker, usando kind 0.33.0 y Kubernetes 1.36.4. Los nodos son contenedores Docker, no máquinas contratadas en una nube.
+El código está en [infra/terraform](infra/terraform). Usa Terraform 1.17.3 y el provider comunitario `tehcyx/kind` 0.13.0. El módulo [kind-cluster](infra/terraform/modules/kind-cluster) crea un nodo de control y, por defecto, un worker. Los nodos son contenedores Docker con Kubernetes 1.36.4.
 
-Estos comandos son para PowerShell en Windows x64, desde la raíz del repo. Necesitás Docker Desktop iniciado y `kubectl`; en esta máquina usamos kubectl 1.36.1.
+Estos comandos son para PowerShell en Windows x64, desde la raíz del repo. Necesitás Docker Desktop iniciado y kubectl 1.36.x. El [instalador de Terraform](scripts/instalar-terraform.ps1) descarga la versión fijada desde HashiCorp, comprueba su SHA-256 y la guarda en `.tools`, sin modificar el PATH.
 
 ```powershell
-./scripts/instalar-kind.ps1
+./scripts/instalar-terraform.ps1
 New-Item -ItemType Directory -Path .local -Force | Out-Null
-./.tools/kind.exe create cluster --name zentra-local --config infra/kind/cluster.yaml --kubeconfig .local/kubeconfig --wait 180s
+./.tools/terraform.exe -chdir=infra/terraform init
+./.tools/terraform.exe -chdir=infra/terraform fmt -check -recursive
+./.tools/terraform.exe -chdir=infra/terraform validate
+./.tools/terraform.exe -chdir=infra/terraform plan '-out=../../.local/cluster.tfplan'
+./.tools/terraform.exe -chdir=infra/terraform apply '../../.local/cluster.tfplan'
 ```
 
-El [instalador](scripts/instalar-kind.ps1) descarga kind desde su repositorio oficial, comprueba el SHA-256 y guarda el ejecutable en `.tools`. No modifica el PATH del sistema. En Linux o macOS se puede instalar la misma versión siguiendo la [guía de kind](https://kind.sigs.k8s.io/docs/user/quick-start/) y usar `kind` en lugar de `./.tools/kind.exe`.
+Revisá el plan antes de ejecutar `apply`. En una instalación nueva debe proponer crear un recurso de cluster. Después de aplicar, una nueva ejecución de `plan` debe mostrar `No changes`.
 
-Las credenciales del cluster quedan en `.local/kubeconfig`. Tanto `.local` como `.tools` están excluidas de Git y del contexto Docker. Los comandos indican el archivo y el contexto de forma explícita para trabajar sobre este cluster.
+En Linux o macOS, instalá Terraform 1.17.3 desde [HashiCorp](https://developer.hashicorp.com/terraform/install) y usá `terraform` en lugar de `./.tools/terraform.exe`. Los comandos de Terraform son los mismos; creá la carpeta `.local` con las herramientas de tu sistema.
 
-Para comprobar que los nodos están disponibles:
+### Variables
+
+Los valores por defecto permiten levantar el entorno sin archivos adicionales. Para cambiarlos, copiá [terraform.tfvars.example](infra/terraform/terraform.tfvars.example) como `infra/terraform/terraform.tfvars` y editá los valores.
+
+| Variable | Valor por defecto | Uso |
+| --- | --- | --- |
+| `cluster_name` | `zentra-local` | Nombre del cluster. |
+| `worker_count` | `1` | Workers, entre 1 y 3 para esta demo local. |
+| `http_port` | `8080` | Puerto local para el futuro acceso HTTP. |
+| `https_port` | `8443` | Puerto local para el futuro acceso HTTPS. |
+| `pod_cidr` | `10.244.0.0/16` | Red interna de los Pods. |
+| `service_cidr` | `10.96.0.0/16` | Red interna de los Services. |
+| `node_image` | Kubernetes `1.36.4`, con digest fijado | Imagen de los nodos. |
+
+Las redes no pueden superponerse y los dos puertos deben ser distintos. La API y los puertos publicados escuchan solo en `127.0.0.1`. Los puertos 8080 y 8443 se conectan con los NodePorts 30080 y 30443; el Ingress todavía está pendiente.
+
+El provider recrea el cluster cuando cambia su configuración. Si cambiás workers, imagen, redes o puertos, revisá el plan: el reemplazo elimina lo que haya dentro del cluster.
+
+### Estado y credenciales
+
+El estado se guarda en `.local/terraform.tfstate` y las credenciales en `.local/kubeconfig`. El estado también contiene datos de acceso al cluster: no hay que subirlo ni compartirlo como evidencia. `.local`, `.tools`, los planes y los archivos `*.tfvars` están excluidos de Git y del contexto Docker.
+
+El archivo `.terraform.lock.hcl` sí se guarda en Git, con la versión y los checksums del provider para Windows y Linux.
+
+El provider no permite importar clusters creados a mano. El entorno inicial estaba vacío y se recreó desde Terraform. A partir de esta etapa se administra con los archivos de `infra/terraform`; [cluster.yaml](infra/kind/cluster.yaml) queda como referencia de la configuración manual inicial.
+
+### Comprobar el cluster
+
+Los comandos indican el archivo de credenciales y el contexto del proyecto. Si cambiaste `cluster_name`, reemplazá `kind-zentra-local` por `kind-<nombre>`.
 
 ```powershell
 kubectl --kubeconfig .local/kubeconfig --context kind-zentra-local wait --for=condition=Ready nodes --all --timeout=180s
@@ -135,7 +167,7 @@ kubectl --kubeconfig .local/kubeconfig --context kind-zentra-local get nodes -o 
 kubectl --kubeconfig .local/kubeconfig --context kind-zentra-local get pods --all-namespaces
 ```
 
-Los dos nodos deben aparecer como `Ready`. Para probar la resolución de nombres dentro de Kubernetes:
+Los dos nodos deben aparecer como `Ready`. Para comprobar el DNS desde un pod temporal:
 
 ```powershell
 kubectl --kubeconfig .local/kubeconfig --context kind-zentra-local apply -f infra/kind/comprobar-dns.yaml
@@ -144,23 +176,30 @@ kubectl --kubeconfig .local/kubeconfig --context kind-zentra-local logs job/comp
 kubectl --kubeconfig .local/kubeconfig --context kind-zentra-local delete job comprobar-dns
 ```
 
-Ese Job ejecuta una consulta DNS con BusyBox y debe resolver `kubernetes.default.svc.cluster.local`. Es una carga temporal de comprobación; no despliega Zentra.
+El Job debe resolver `kubernetes.default.svc.cluster.local`. Esta comprobación pasó también sobre el cluster creado con Terraform; el Job se eliminó después de guardar el resultado. Zentra todavía no está desplegada en Kubernetes.
 
-La comprobación del 5 de diciembre de 2026 pasó: los dos nodos quedaron en `Ready`, los componentes del sistema estaban disponibles y el Job de DNS terminó con `Complete 1/1`. Después de guardar los logs eliminé el Job de prueba.
+### Evidencias de Terraform
 
-- [Creación del cluster](evidence/kubernetes/creacion-cluster.txt).
-- [Nodos, componentes y resultado de DNS](evidence/kubernetes/validacion.txt).
-- [Versiones de las herramientas y contenedores de los nodos](evidence/kubernetes/herramientas.txt).
+Las comprobaciones del 5 de diciembre de 2026 quedaron guardadas en [evidence/terraform](evidence/terraform):
 
-La API de Kubernetes escucha solo en `127.0.0.1`. Los puertos locales 8080 y 8443 están reservados para los NodePorts 30080 y 30443 del acceso web que configuraremos después. Por ahora no hay un Ingress ni una aplicación sirviendo en esos puertos.
+- [Validación](evidence/terraform/validacion.txt): configuración válida.
+- [Plan inicial](evidence/terraform/plan-inicial.txt): un cluster por crear.
+- [Aplicación](evidence/terraform/aplicacion.txt): recurso creado correctamente.
+- [Segundo plan](evidence/terraform/plan-sin-cambios.txt): `No changes`.
+- [Entradas inválidas](evidence/terraform/restricciones.txt): rechazo de workers inválidos, puertos repetidos y redes superpuestas, sin aplicar esos planes.
+- [Nodos](evidence/terraform/nodos.txt) y [DNS](evidence/terraform/dns.txt): cluster disponible y resolución de nombres funcionando.
 
-Para eliminar el entorno cuando no lo uses:
+El workflow [Validar Terraform](.github/workflows/terraform.yml) revisa el formato y la configuración cuando cambian los archivos de Terraform. Usa el lockfile y no configura el backend ni crea infraestructura. La ejecución del provisionamiento dentro del pipeline queda pendiente para la integración con el despliegue.
+
+### Eliminar el entorno
+
+Cuando no lo uses, podés liberar los recursos con:
 
 ```powershell
-./.tools/kind.exe delete cluster --name zentra-local --kubeconfig .local/kubeconfig
+./.tools/terraform.exe -chdir=infra/terraform destroy
 ```
 
-Esto elimina los dos nodos y lo que se haya desplegado dentro del cluster. Terraform todavía está pendiente; en esta etapa la creación se hace con kind.
+Revisá lo que propone Terraform antes de confirmar. Esto elimina los nodos y lo que se haya desplegado dentro del cluster. Conservá el estado local mientras el entorno exista, para que Terraform pueda administrarlo.
 
 ## Capturas de las validaciones
 
@@ -204,7 +243,7 @@ El paquete aparece como público y muestra las etiquetas de los commits publicad
 
 La consulta `npm audit --omit=dev` dio cero vulnerabilidades conocidas en las dependencias de producción el 5 de diciembre de 2026. La instalación completa sí reportó avisos en las dependencias de desarrollo, que todavía hay que revisar. Tampoco se hicieron aún los análisis SAST, DAST ni el análisis de la imagen base.
 
-Falta armar Terraform y los manifiestos de Kubernetes, conectar Prometheus y Grafana, y configurar las medidas de FinOps. Cuando estén probados, este README incluirá los comandos para levantar el entorno de pruebas, validar el despliegue, consultar las métricas y apagar los recursos.
+Falta desplegar Zentra con los manifiestos de Kubernetes, conectar Prometheus y Grafana, y configurar las medidas de FinOps. Cuando estén probados, este README incluirá los comandos para levantar el entorno de pruebas, validar el despliegue, consultar las métricas y apagar los recursos.
 
 ## Entrega final
 

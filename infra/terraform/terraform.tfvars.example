@@ -1,0 +1,6 @@
+cluster_name = "zentra-local"
+worker_count = 1
+http_port    = 8080
+https_port   = 8443
+pod_cidr     = "10.244.0.0/16"
+service_cidr = "10.96.0.0/16"

@@ -8,3 +8,8 @@ out
 evidence
 .tools
 .local
+**/.terraform
+**/*.tfstate*
+**/*.tfplan
+**/*.tfvars
+**/*.tfvars.json

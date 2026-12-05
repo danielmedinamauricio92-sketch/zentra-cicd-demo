@@ -1,0 +1,57 @@
+Comprobaciones de entradas inválidas. Ningún caso modifica infraestructura.
+Cantidad de workers inválida
+
+Changes to Outputs:
+  + cluster_name = "zentra-local"
+
+You can apply this plan to save these new output values to the Terraform
+state, without changing any real infrastructure.
+
+Error: Invalid value for variable
+
+  on variables.tf line 11:
+  11: variable "worker_count" {
+    ├────────────────
+    │ var.worker_count is 0
+
+worker_count debe ser un entero entre 1 y 3.
+
+This was checked by the validation rule at variables.tf:15,3-13.
+Puertos HTTP y HTTPS repetidos
+
+Changes to Outputs:
+  + cluster_name = "zentra-local"
+
+You can apply this plan to save these new output values to the Terraform
+state, without changing any real infrastructure.
+
+Error: Invalid value for variable
+
+  on variables.tf line 41:
+  41: variable "https_port" {
+    ├────────────────
+    │ var.http_port is 8080
+    │ var.https_port is 8080
+
+https_port debe ser un entero entre 1024 y 65535, distinto de http_port.
+
+This was checked by the validation rule at variables.tf:45,3-13.
+Redes de Pods y Services superpuestas
+
+Changes to Outputs:
+  + cluster_name = "zentra-local"
+
+You can apply this plan to save these new output values to the Terraform
+state, without changing any real infrastructure.
+
+Error: Resource precondition failed
+
+  on modules\kind-cluster\main.tf line 20, in resource "kind_cluster" "local":
+  20:       condition     = local.ipv4_ranges.pods[1] < local.ipv4_ranges.services[0] || local.ipv4_ranges.services[1] < local.ipv4_ranges.pods[0]
+    ├────────────────
+    │ local.ipv4_ranges.pods[0] is 183762944
+    │ local.ipv4_ranges.pods[1] is 183828479
+    │ local.ipv4_ranges.services[0] is 183762944
+    │ local.ipv4_ranges.services[1] is 183828479
+
+Las redes de Pods y Services no pueden solaparse.
