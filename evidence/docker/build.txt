@@ -1,0 +1,110 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 605B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/node:22-bookworm-slim
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 95B done
+#3 DONE 0.0s
+
+#4 [build 1/6] FROM docker.io/library/node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
+#4 resolve docker.io/library/node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb 0.0s done
+#4 DONE 0.0s
+
+#5 [build 2/6] WORKDIR /app
+#5 CACHED
+
+#6 [internal] load build context
+#6 transferring context: 3.13kB done
+#6 DONE 0.0s
+
+#7 [build 3/6] COPY package.json package-lock.json ./
+#7 CACHED
+
+#8 [build 4/6] RUN npm ci
+#8 CACHED
+
+#9 [build 5/6] COPY . .
+#9 DONE 0.1s
+
+#10 [build 6/6] RUN npm run test:demos && npm run build && npm prune --omit=dev
+#10 0.328 
+#10 0.328 > front@0.1.0 test:demos
+#10 0.328 > vitest run
+#10 0.328 
+#10 0.673 
+#10 0.673  RUN  v4.1.12 /app
+#10 0.673 
+#10 2.124  ✓ tests/catalog-media.test.tsx (5 tests) 270ms
+#10 2.129 
+#10 2.129  Test Files  1 passed (1)
+#10 2.129       Tests  5 passed (5)
+#10 2.130    Start at  18:01:18
+#10 2.130    Duration  1.45s (transform 103ms, setup 149ms, import 151ms, tests 270ms, environment 743ms)
+#10 2.130 
+#10 2.255 
+#10 2.255 > front@0.1.0 build
+#10 2.255 > next build
+#10 2.255 
+#10 2.640 ▲ Next.js 16.4.5 (Turbopack)
+#10 2.669 ✓ Running next.config.ts took 29ms
+#10 2.681 
+#10 2.704   Creating an optimized production build ...
+#10 7.509 ✓ Compiled successfully in 4.8s
+#10 7.514   Running TypeScript ...
+#10 9.931   Finished TypeScript in 2.4s ...
+#10 9.933   Collecting page data using 6 workers ...
+#10 10.70   Generating static pages using 6 workers (0/11) ...
+#10 11.30   Generating static pages using 6 workers (2/11) 
+#10 11.32   Generating static pages using 6 workers (5/11) 
+#10 11.32   Generating static pages using 6 workers (8/11) 
+#10 11.38 ✓ Generating static pages using 6 workers (11/11) in 680ms
+#10 11.39   Finalizing page optimization ...
+#10 11.69 
+#10 11.69 Route (app)
+#10 11.69 ┌ ○ /
+#10 11.69 ├ ○ /_not-found
+#10 11.69 ├ ○ /vista-3d
+#10 11.69 └   /zapatillas/[id]
+#10 11.69   ├ ● /zapatillas/z0
+#10 11.69   ├ ● /zapatillas/z1
+#10 11.69   ├ ● /zapatillas/z2
+#10 11.69   └ ● [+4 more paths]
+#10 11.69 
+#10 11.69 
+#10 11.69 ○  (Static)  prerendered as static content
+#10 11.69 ●  (SSG)     prerendered as static HTML (uses generateStaticParams)
+#10 11.69 
+#10 14.99 
+#10 14.99 up to date, audited 46 packages in 3s
+#10 14.99 
+#10 14.99 8 packages are looking for funding
+#10 14.99   run `npm fund` for details
+#10 14.99 
+#10 14.99 found 0 vulnerabilities
+#10 DONE 15.1s
+
+#11 [runtime 3/5] COPY --from=build --chown=node:node /app/.next/standalone ./
+#11 DONE 0.4s
+
+#12 [runtime 4/5] COPY --from=build --chown=node:node /app/.next/static ./.next/static
+#12 DONE 0.1s
+
+#13 [runtime 5/5] COPY --from=build --chown=node:node /app/public ./public
+#13 DONE 0.1s
+
+#14 exporting to image
+#14 exporting layers
+#14 exporting layers 2.1s done
+#14 exporting manifest sha256:9c06da0fc9f38937f6e2512d1de8079e9c898fc23698afed467e0cba46c2d73f 0.0s done
+#14 exporting config sha256:1e683be01306379f15249279200a2cd78754db77a9afab2458eff5645c344016 0.0s done
+#14 exporting attestation manifest sha256:22d34d69a36b4d24706406c27bb16caea083303975f8a91d570f107ecf7f6df2 0.0s done
+#14 exporting manifest list sha256:8c57debfa329ab206cb748742a11521e78b64a2b811d232816f79c4d8e1afd6d 0.0s done
+#14 naming to docker.io/library/zentra-cicd-demo:local done
+#14 unpacking to docker.io/library/zentra-cicd-demo:local
+#14 unpacking to docker.io/library/zentra-cicd-demo:local 1.0s done
+#14 DONE 3.1s

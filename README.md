@@ -11,7 +11,7 @@ El proyecto se desarrolla por etapas. La siguiente tabla distingue los component
 | Requisito | Implementación y estado |
 | --- | --- |
 | Aplicación y repositorio independiente | Disponible: código, recursos locales y pruebas automatizadas. |
-| Docker multi-stage | Dockerfile disponible con etapas de construcción y ejecución. Falta validar la imagen en Docker. |
+| Docker multi-stage | Validado: imagen con salida standalone, pruebas y compilación durante el build, ejecución sin root y comprobaciones HTTP. |
 | Terraform | Pendiente: infraestructura parametrizable y organizada en módulos. |
 | Pipeline CI/CD | Pendiente: build, test, publicación de imágenes, provisionamiento y despliegue automatizados. |
 | Kubernetes | Pendiente: Deployment, Service, Ingress y HPA. |
@@ -47,10 +47,9 @@ Desde la raíz del repositorio:
 ```sh
 npm run test:demos
 npm run build
-npm start
 ```
 
-Las pruebas verifican el filtro por marca, los enlaces a las fichas, la existencia de las fotografías, el comportamiento ante imágenes fallidas y la configuración y activación del visor 3D. La compilación genera las páginas de producción. `npm start` sirve esa compilación en el puerto 3000; debe ejecutarse después de un build exitoso y sin otro proceso ocupando el puerto.
+Las pruebas verifican el filtro por marca, los enlaces a las fichas, la existencia de las fotografías, el comportamiento ante imágenes fallidas y la configuración y activación del visor 3D. La compilación genera las páginas y el servidor standalone de producción. Para desarrollo local se utiliza `npm run dev`; para ejecutar el servidor de producción con sus recursos estáticos, utilizar la imagen Docker descrita a continuación.
 
 Para consultar vulnerabilidades conocidas en las dependencias de producción:
 
@@ -67,14 +66,16 @@ docker build -t zentra-cicd-demo:local .
 docker run --rm --name zentra-demo -p 127.0.0.1:8081:3000 zentra-cicd-demo:local
 ```
 
-Abrir [http://localhost:8081](http://localhost:8081). Para detener el contenedor, presionar `Ctrl+C` en la terminal donde se está ejecutando.
+Esperar el mensaje `Ready` en los logs y abrir [http://localhost:8081](http://localhost:8081). Para detener el contenedor, presionar `Ctrl+C` en la terminal donde se está ejecutando. Si está en segundo plano, utilizar `docker stop zentra-demo`.
 
 El Dockerfile utiliza dos etapas:
 
 1. **Construcción:** instala las dependencias con `npm ci`, ejecuta las pruebas, compila la aplicación y elimina las dependencias de desarrollo.
-2. **Ejecución:** copia la compilación, las dependencias de producción y los recursos públicos. Ejecuta la aplicación como usuario `node`, sin privilegios de root, en el puerto 3000.
+2. **Ejecución:** copia el servidor standalone y las dependencias que Next.js identifica como necesarias, junto con los archivos estáticos y los recursos públicos. Arranca con `node server.js` como usuario `node`, sin privilegios de root, en el puerto 3000.
 
-El archivo `.dockerignore` excluye dependencias locales, compilaciones anteriores, archivos de entorno e historial Git del contexto de construcción.
+El archivo `.dockerignore` excluye dependencias locales, compilaciones anteriores, archivos de entorno, historial Git y evidencias del contexto de construcción.
+
+En la validación local, la imagen pasó de 1.313.084.850 a 469.463.351 bytes al utilizar standalone, una reducción aproximada del 64 %. Estos tamaños corresponden a las imágenes locales inspeccionadas; no representan el tamaño comprimido de descarga desde un registry.
 
 ## Validación funcional y del contenedor
 
@@ -91,7 +92,7 @@ docker ps --filter name=zentra-demo
 docker logs zentra-demo
 ```
 
-El contenedor debe permanecer en ejecución y servir las rutas anteriores. La validación de la imagen Docker todavía está pendiente; estos comandos son instrucciones reproducibles, no evidencia de un despliegue realizado.
+El contenedor debe permanecer en ejecución y servir las rutas anteriores. Se verificaron respuestas HTTP 200 para `/`, `/vista-3d`, `/zapatillas/z0`, una fotografía, el modelo GLB y un archivo JavaScript. También se comprobó que el proceso se ejecuta con UID 1000 (`node`). Estas comprobaciones validan el arranque y la entrega de recursos; no sustituyen una revisión visual o interactiva completa del visor 3D.
 
 ## Entorno de pruebas y despliegue automatizado
 
@@ -113,7 +114,15 @@ Comprobaciones locales realizadas el 5 de diciembre de 2026 con Next.js 16.4.5:
 | `npm run build` | Compilación y generación de páginas completadas correctamente. |
 | `npm audit --omit=dev` | 0 vulnerabilidades conocidas reportadas en dependencias de producción en esa consulta. |
 
-Estos resultados son un resumen de las comprobaciones locales; todavía no se adjuntaron sus logs ni capturas como evidencias de entrega. Faltan los enlaces a ejecuciones del pipeline, la imagen publicada, el despliegue Kubernetes, los resultados SAST/DAST y las capturas de métricas. Se incorporarán al validar cada componente.
+Evidencias de la imagen Docker validada el 5 de diciembre de 2026:
+
+- [Log de construcción](evidence/docker/build.txt): pruebas, compilación, eliminación de dependencias de desarrollo y creación de la imagen.
+- [Log de arranque](evidence/docker/runtime.txt): servidor standalone iniciado correctamente.
+- [Validación HTTP e inspección](evidence/docker/validation.txt): rutas y recursos con respuesta 200, usuario sin root, identificador y tamaño de la imagen.
+
+La instalación completa, que incluye herramientas de desarrollo, reportó avisos de seguridad durante la primera construcción. Después de eliminar esas dependencias, npm reportó cero vulnerabilidades conocidas en las dependencias de producción. La revisión de las herramientas de desarrollo queda pendiente para la etapa de seguridad; no se considera validada la seguridad completa del proyecto ni de la imagen base.
+
+Faltan los enlaces a ejecuciones del pipeline, la imagen publicada, el despliegue Kubernetes, los resultados SAST/DAST y las capturas de métricas. Se incorporarán al validar cada componente.
 
 ## Informe de entrega
 

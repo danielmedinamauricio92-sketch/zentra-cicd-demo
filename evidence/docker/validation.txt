@@ -1,0 +1,12 @@
+Docker validation - 2026-12-05
+Command: docker run -d --rm --name zentra-demo -p 127.0.0.1:8081:3000 zentra-cicd-demo:local
+/ HTTP 200
+/vista-3d HTTP 200
+/zapatillas/z0 HTTP 200
+/demos/zentra/z0-photo.webp HTTP 200
+/demos/models/shoe.glb HTTP 200
+JavaScript asset HTTP 200
+uid=1000(node) gid=1000(node) groups=1000(node)
+Image=sha256:8c57debfa329ab206cb748742a11521e78b64a2b811d232816f79c4d8e1afd6d User=node SizeBytes=469463351
+Initial image size: 1313084850 bytes (full production node_modules).
+Final image uses Next.js standalone output.
