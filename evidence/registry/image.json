@@ -1,0 +1,8 @@
+{
+  "image": "ghcr.io/danielmedinamauricio92-sketch/zentra-cicd-demo",
+  "tag": "sha-e96585162aa11bb2a38c61aa8c11aa96aa66d7f1",
+  "digest": "sha256:d69f630d0b12277f61e7d1a9fc015ed934d736252971499ee5f77fabcc815377",
+  "reference": "ghcr.io/danielmedinamauricio92-sketch/zentra-cicd-demo@sha256:d69f630d0b12277f61e7d1a9fc015ed934d736252971499ee5f77fabcc815377",
+  "commit": "e96585162aa11bb2a38c61aa8c11aa96aa66d7f1",
+  "run_url": "https://github.com/danielmedinamauricio92-sketch/zentra-cicd-demo/actions/runs/47554393352"
+}

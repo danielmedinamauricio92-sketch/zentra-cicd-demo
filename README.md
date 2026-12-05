@@ -11,7 +11,7 @@ La idea es tomar esta aplicación y automatizar sus pruebas, la construcción de
 | Demo independiente | Lista. |
 | Docker multi-stage | Construido y probado. |
 | Pruebas y build en GitHub Actions | Funcionando. |
-| Publicación de la imagen en GHCR | Primera publicación y prueba del contenedor aprobadas. |
+| Publicación de la imagen en GHCR | Imagen pública, descargada sin credenciales y probada localmente. |
 | Terraform | Pendiente. |
 | Kubernetes: Deployment, Service, Ingress y HPA | Pendiente. |
 | SAST y DAST | Pendiente. |
@@ -91,7 +91,24 @@ El resumen de la ejecución y el archivo `image.json`, dentro del artifact `regi
 
 La publicación usa el `GITHUB_TOKEN` temporal de Actions. El permiso `packages: write` está asignado solo a ese trabajo; no hay contraseñas personales guardadas en el repo.
 
-La [primera publicación](https://github.com/danielmedinamauricio92-sketch/zentra-cicd-demo/actions/runs/47554393352) terminó correctamente, incluida la descarga y la prueba del contenedor dentro de GitHub Actions. La descarga sin iniciar sesión todavía no está verificada: la visibilidad del paquete en GHCR se configura por separado de la del repositorio.
+La [primera publicación](https://github.com/danielmedinamauricio92-sketch/zentra-cicd-demo/actions/runs/47554393352) terminó correctamente, incluida la descarga y la prueba del contenedor dentro de GitHub Actions. El [paquete de GHCR es público](https://github.com/danielmedinamauricio92-sketch/zentra-cicd-demo/pkgs/container/zentra-cicd-demo): también lo descargué localmente con una configuración de Docker sin credenciales y comprobé que funciona.
+
+Para ejecutar esa versión sin compilar el proyecto:
+
+```sh
+docker pull ghcr.io/danielmedinamauricio92-sketch/zentra-cicd-demo:sha-e96585162aa11bb2a38c61aa8c11aa96aa66d7f1
+docker run --rm --name zentra-ghcr -p 127.0.0.1:8082:3000 ghcr.io/danielmedinamauricio92-sketch/zentra-cicd-demo:sha-e96585162aa11bb2a38c61aa8c11aa96aa66d7f1
+```
+
+Abrí [localhost:8082](http://localhost:8082). La imagen publicada es `linux/amd64`. Para detenerla, presioná `Ctrl+C` en la terminal donde está corriendo.
+
+Las comprobaciones locales se hicieron con el digest guardado en [image.json](evidence/registry/image.json). Las cinco rutas probadas respondieron HTTP 200 y el proceso ejecutó con UID 1000. El contenedor de esa comprobación se detuvo al terminar.
+
+Los archivos de esta etapa están en [evidence/registry](evidence/registry):
+
+- [pull.txt](evidence/registry/pull.txt), [smoke.txt](evidence/registry/smoke.txt) y [runtime.txt](evidence/registry/runtime.txt): logs descargados del artifact de GitHub Actions.
+- [pull-anonymous.txt](evidence/registry/pull-anonymous.txt): descarga local sin credenciales.
+- [local-validation.txt](evidence/registry/local-validation.txt) y [local-runtime.txt](evidence/registry/local-runtime.txt): resultado y arranque de la imagen descargada.
 
 ## Capturas de las validaciones
 
@@ -120,6 +137,16 @@ Los datos de ambas ejecuciones están en [failure-and-recovery.json](evidence/ci
 Catálogo abierto en `localhost:8081`, servido por el contenedor `zentra-demo` con la imagen `zentra-cicd-demo:local`.
 
 ![Catálogo funcionando en Docker](evidence/docker/demo-ejecutandose.jpg)
+
+### Imagen publicada en GHCR
+
+La ejecución muestra los dos trabajos aprobados: primero las pruebas y el build, después la publicación y la comprobación de la imagen.
+
+![Pruebas y publicación de la imagen aprobadas en GitHub Actions](evidence/registry/publicacion-aprobada.jpg)
+
+El paquete aparece como público y muestra las etiquetas de los commits publicados.
+
+![Paquete público de Zentra en GitHub Container Registry](evidence/registry/imagen-publica.jpg)
 
 ## Seguridad y tareas pendientes
 

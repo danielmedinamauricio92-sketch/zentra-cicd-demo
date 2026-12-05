@@ -1,0 +1,6 @@
+/ HTTP 200
+/vista-3d HTTP 200
+/zapatillas/z0 HTTP 200
+/demos/zentra/z0-photo.webp HTTP 200
+/demos/models/shoe.glb HTTP 200
+Runtime UID: 1000

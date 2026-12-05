@@ -1,0 +1,11 @@
+Validación local de imagen GHCR - 5 de diciembre de 2026
+Descarga anónima: Docker ejecutado con una configuración vacía, sin credenciales.
+Imagen: ghcr.io/danielmedinamauricio92-sketch/zentra-cicd-demo@sha256:d69f630d0b12277f61e7d1a9fc015ed934d736252971499ee5f77fabcc815377
+Contenedor: zentra-registry-check, puerto 127.0.0.1:8082 -> 3000
+/ HTTP 200
+/vista-3d HTTP 200
+/zapatillas/z0 HTTP 200
+/demos/zentra/z0-photo.webp HTTP 200
+/demos/models/shoe.glb HTTP 200
+UID: 1000
+Contenedor detenido después de la comprobación.

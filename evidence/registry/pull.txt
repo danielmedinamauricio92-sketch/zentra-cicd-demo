@@ -1,0 +1,33 @@
+ghcr.io/danielmedinamauricio92-sketch/zentra-cicd-demo@sha256:d69f630d0b12277f61e7d1a9fc015ed934d736252971499ee5f77fabcc815377: Pulling from danielmedinamauricio92-sketch/zentra-cicd-demo
+b1dd3d113aab: Pulling fs layer
+23ef1d296430: Pulling fs layer
+6ab344e3c845: Pulling fs layer
+466cec8054a2: Pulling fs layer
+a91b0b7a8766: Pulling fs layer
+39c6e77e2b8a: Pulling fs layer
+02d88e9c7833: Pulling fs layer
+d1f3ddd91e23: Pulling fs layer
+f1ba352bd2d9: Pulling fs layer
+02d88e9c7833: Download complete
+f1ba352bd2d9: Download complete
+6ab344e3c845: Download complete
+a91b0b7a8766: Download complete
+23ef1d296430: Download complete
+b1dd3d113aab: Download complete
+44136fa355b3: Already exists
+39c6e77e2b8a: Download complete
+d1f3ddd91e23: Download complete
+9b31e73e4c13: Download complete
+466cec8054a2: Download complete
+a91b0b7a8766: Pull complete
+b1dd3d113aab: Pull complete
+02d88e9c7833: Pull complete
+f1ba352bd2d9: Pull complete
+6ab344e3c845: Pull complete
+39c6e77e2b8a: Pull complete
+23ef1d296430: Pull complete
+d1f3ddd91e23: Pull complete
+466cec8054a2: Pull complete
+Digest: sha256:d69f630d0b12277f61e7d1a9fc015ed934d736252971499ee5f77fabcc815377
+Status: Downloaded newer image for ghcr.io/danielmedinamauricio92-sketch/zentra-cicd-demo@sha256:d69f630d0b12277f61e7d1a9fc015ed934d736252971499ee5f77fabcc815377
+ghcr.io/danielmedinamauricio92-sketch/zentra-cicd-demo@sha256:d69f630d0b12277f61e7d1a9fc015ed934d736252971499ee5f77fabcc815377
