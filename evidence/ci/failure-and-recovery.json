@@ -1,0 +1,137 @@
+{
+  "description": "Intentional missing product photo followed by restoration on an isolated branch.",
+  "branch": "codex/ci-failure-demo",
+  "failure": {
+    "run_id": 47552661795,
+    "run_url": "https://github.com/danielmedinamauricio92-sketch/zentra-cicd-demo/actions/runs/47552661795",
+    "commit": "d324b677ecb534501479ac7b4c50c5848a9f437c",
+    "status": "completed",
+    "conclusion": "failure",
+    "jobs": [
+      {
+        "name": "Tests and production build",
+        "conclusion": "failure",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Checkout source",
+            "conclusion": "success"
+          },
+          {
+            "name": "Set up Node.js 22",
+            "conclusion": "success"
+          },
+          {
+            "name": "Record execution environment",
+            "conclusion": "success"
+          },
+          {
+            "name": "Install locked dependencies",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run application tests",
+            "conclusion": "failure"
+          },
+          {
+            "name": "Build production application",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Upload execution logs",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Set up Node.js 22",
+            "conclusion": "skipped"
+          },
+          {
+            "name": "Post Checkout source",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      }
+    ],
+    "artifacts": [
+      {
+        "name": "ci-logs-47552661795-1",
+        "id": 15945344269,
+        "expires_at": "2027-01-04T18:16:24Z"
+      }
+    ]
+  },
+  "recovery": {
+    "run_id": 47552777785,
+    "run_url": "https://github.com/danielmedinamauricio92-sketch/zentra-cicd-demo/actions/runs/47552777785",
+    "commit": "408a108949bce1739a48f54db64c60bfc9b5a658",
+    "status": "completed",
+    "conclusion": "success",
+    "jobs": [
+      {
+        "name": "Tests and production build",
+        "conclusion": "success",
+        "steps": [
+          {
+            "name": "Set up job",
+            "conclusion": "success"
+          },
+          {
+            "name": "Checkout source",
+            "conclusion": "success"
+          },
+          {
+            "name": "Set up Node.js 22",
+            "conclusion": "success"
+          },
+          {
+            "name": "Record execution environment",
+            "conclusion": "success"
+          },
+          {
+            "name": "Install locked dependencies",
+            "conclusion": "success"
+          },
+          {
+            "name": "Run application tests",
+            "conclusion": "success"
+          },
+          {
+            "name": "Build production application",
+            "conclusion": "success"
+          },
+          {
+            "name": "Upload execution logs",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Set up Node.js 22",
+            "conclusion": "success"
+          },
+          {
+            "name": "Post Checkout source",
+            "conclusion": "success"
+          },
+          {
+            "name": "Complete job",
+            "conclusion": "success"
+          }
+        ]
+      }
+    ],
+    "artifacts": [
+      {
+        "name": "ci-logs-47552777785-1",
+        "id": 15946960415,
+        "expires_at": "2027-01-04T18:17:39Z"
+      }
+    ]
+  },
+  "source": "GitHub Actions REST API"
+}

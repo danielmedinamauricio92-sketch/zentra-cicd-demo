@@ -111,6 +111,17 @@ Para validar una ejecución, abrir **Actions > Zentra CI**, seleccionar el commi
 
 Este workflow verifica la aplicación. La publicación de imágenes y el despliegue se incorporarán en las siguientes etapas. No hay una regla de protección de rama configurada por este archivo; un workflow fallido por sí solo no impide fusionar cambios.
 
+### Demostración de detección de errores y recuperación
+
+Se realizó una prueba controlada en la rama `codex/ci-failure-demo`, sin modificar ni fusionar cambios en `main`. No es una falla pendiente del proyecto: la ruta incorrecta se restauró en el siguiente commit.
+
+| Caso | Cambio y resultado | Evidencia |
+| --- | --- | --- |
+| Error intencional | El commit `d324b67` reemplazó la foto del producto `z0` por una ruta inexistente. Falló el paso de pruebas, la compilación se omitió y los logs se conservaron. | [Ejecución fallida](https://github.com/danielmedinamauricio92-sketch/zentra-cicd-demo/actions/runs/47552661795) |
+| Corrección | El commit `408a108` restauró la ruta original. Las pruebas y la compilación terminaron correctamente y los logs se conservaron. | [Ejecución exitosa](https://github.com/danielmedinamauricio92-sketch/zentra-cicd-demo/actions/runs/47552777785) |
+
+La prueba utilizada ya formaba parte del proyecto y verifica la existencia de las fotografías locales del catálogo. No se alteró el workflow ni se desactivaron controles para obtener la ejecución exitosa. Los estados de cada paso y los identificadores de los artifacts quedaron registrados en [la evidencia de falla y recuperación](evidence/ci/failure-and-recovery.json), obtenida de la API de GitHub.
+
 ## Entorno de pruebas y despliegue automatizado
 
 Pendiente de implementación. Esta sección se completará con los requisitos de herramientas, variables y secretos, comandos de Terraform, publicación de la imagen, aplicación de manifiestos Kubernetes y validación del rollout, Service, Ingress y HPA.
