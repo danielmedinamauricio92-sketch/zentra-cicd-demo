@@ -1,35 +1,27 @@
-# Zentra | Proyecto final de CI/CD
+# Zentra - Proyecto final de CI/CD
 
-Aplicación de demostración utilizada para implementar y validar un pipeline de integración y entrega continuas. Zentra es un catálogo de zapatillas desarrollado con Next.js, React y TypeScript. Incluye filtros por marca, fichas de productos y un visor 3D opcional. Los datos y recursos están incluidos en el repositorio; no requiere API, base de datos ni credenciales para ejecutar la aplicación.
+Para este trabajo usé una versión simple de Zentra: un catálogo de zapatillas hecho con Next.js, React y TypeScript. Tiene filtros por marca, fichas de productos y una vista 3D. Los productos y las imágenes están en el repo, así que no hace falta levantar un backend ni una base de datos.
 
-Repositorio público: [zentra-cicd-demo](https://github.com/danielmedinamauricio92-sketch/zentra-cicd-demo).
+La idea es tomar esta aplicación y automatizar sus pruebas, la construcción de la imagen Docker y el despliegue en Kubernetes. El entorno elegido es local, para poder practicar sin contratar infraestructura cloud.
 
-## Alcance y estado de la entrega
+## Estado del proyecto
 
-El proyecto se desarrolla por etapas. La siguiente tabla distingue los componentes disponibles de los requisitos que todavía deben implementarse y validarse.
-
-| Requisito | Implementación y estado |
+| Parte de la entrega | Estado |
 | --- | --- |
-| Aplicación y repositorio independiente | Disponible: código, recursos locales y pruebas automatizadas. |
-| Docker multi-stage | Validado: imagen con salida standalone, pruebas y compilación durante el build, ejecución sin root y comprobaciones HTTP. |
-| Terraform | Pendiente: infraestructura parametrizable y organizada en módulos. |
-| Pipeline CI/CD | CI validado. Publicación y verificación de imágenes en GHCR configuradas, pendientes de su primera ejecución. Provisionamiento y despliegue pendientes. |
-| Kubernetes | Pendiente: Deployment, Service, Ingress y HPA. |
-| SAST y DAST | Pendiente: análisis estático y análisis de la aplicación desplegada. |
-| Prometheus y Grafana | Pendiente: recolección de métricas y dashboards. |
-| FinOps | Pendiente: límites de recursos, escalado y apagado o eliminación de recursos sin uso. |
-| Evidencias e informe final | Pendiente: logs, capturas y enlaces verificables de la ejecución completa. |
+| Demo independiente | Lista. |
+| Docker multi-stage | Construido y probado. |
+| Pruebas y build en GitHub Actions | Funcionando. |
+| Publicación de la imagen en GHCR | Primera publicación y prueba del contenedor aprobadas. |
+| Terraform | Pendiente. |
+| Kubernetes: Deployment, Service, Ingress y HPA | Pendiente. |
+| SAST y DAST | Pendiente. |
+| Prometheus y Grafana | Pendiente. |
+| FinOps: límites, escalado y apagado de recursos | Pendiente. |
+| Informe final en PDF o Google Docs | Pendiente. |
 
-El entorno previsto es Kubernetes local, sin contratar servicios cloud. La configuración de Terraform y su correspondencia con los requisitos de infraestructura se documentarán cuando se implementen.
+## Ejecutar la demo en tu máquina
 
-## Requisitos para ejecutar la aplicación
-
-- Git.
-- Node.js 22 y npm para ejecutar sin contenedores.
-- Docker Desktop con el motor Linux iniciado para construir y ejecutar la imagen.
-- Acceso a internet durante la instalación de dependencias y la descarga de imágenes base.
-
-## Ejecución local
+Necesitás Git, Node.js 22 y npm.
 
 ```sh
 git clone https://github.com/danielmedinamauricio92-sketch/zentra-cicd-demo.git
@@ -38,149 +30,107 @@ npm ci
 npm run dev
 ```
 
-Abrir [http://localhost:3000](http://localhost:3000). No es necesario crear un archivo `.env`.
+Abrí [localhost:3000](http://localhost:3000). La demo no necesita un archivo `.env` ni credenciales.
 
-## Pruebas y compilación de producción
-
-Desde la raíz del repositorio:
+Para correr las pruebas y compilar:
 
 ```sh
 npm run test:demos
 npm run build
 ```
 
-Las pruebas verifican el filtro por marca, los enlaces a las fichas, la existencia de las fotografías, el comportamiento ante imágenes fallidas y la configuración y activación del visor 3D. La compilación genera las páginas y el servidor standalone de producción. Para desarrollo local se utiliza `npm run dev`; para ejecutar el servidor de producción con sus recursos estáticos, utilizar la imagen Docker descrita a continuación.
+Hay cinco pruebas. Revisan el filtro por marca, los enlaces a las fichas, las fotos del catálogo y el comportamiento del visor 3D. El build genera la versión de producción; para ejecutarla usamos Docker.
 
-Para consultar vulnerabilidades conocidas en las dependencias de producción:
+## Ejecutar con Docker
 
-```sh
-npm audit --omit=dev
-```
-
-Esta auditoría de dependencias es un control complementario; no reemplaza los análisis SAST y DAST requeridos por la actividad.
-
-## Construcción y ejecución con Docker
+Necesitás Docker Desktop iniciado, con contenedores Linux.
 
 ```sh
 docker build -t zentra-cicd-demo:local .
 docker run --rm --name zentra-demo -p 127.0.0.1:8081:3000 zentra-cicd-demo:local
 ```
 
-Esperar el mensaje `Ready` en los logs y abrir [http://localhost:8081](http://localhost:8081). Para detener el contenedor, presionar `Ctrl+C` en la terminal donde se está ejecutando. Si está en segundo plano, utilizar `docker stop zentra-demo`.
+Cuando aparezca `Ready`, abrí [localhost:8081](http://localhost:8081). Para detenerlo, presioná `Ctrl+C`. Si quedó corriendo en segundo plano:
 
-El Dockerfile utiliza dos etapas:
+```sh
+docker stop zentra-demo
+```
 
-1. **Construcción:** instala las dependencias con `npm ci`, ejecuta las pruebas, compila la aplicación y elimina las dependencias de desarrollo.
-2. **Ejecución:** copia el servidor standalone y las dependencias que Next.js identifica como necesarias, junto con los archivos estáticos y los recursos públicos. Arranca con `node server.js` como usuario `node`, sin privilegios de root, en el puerto 3000.
+El [Dockerfile](Dockerfile) tiene dos etapas. La primera instala las dependencias, corre las pruebas y compila. La segunda copia el servidor standalone de Next.js y los archivos que necesita para funcionar. El contenedor arranca con `node server.js`, usando el usuario `node` en lugar de root.
 
-El archivo `.dockerignore` excluye dependencias locales, compilaciones anteriores, archivos de entorno, historial Git y evidencias del contexto de construcción.
+Con standalone, la imagen local bajó de 1,31 GB a 469 MB, aproximadamente un 64 %. El tamaño se midió con `docker image inspect`; la descarga comprimida desde un registry puede ocupar menos.
 
-En la validación local, la imagen pasó de 1.313.084.850 a 469.463.351 bytes al utilizar standalone, una reducción aproximada del 64 %. Estos tamaños corresponden a las imágenes locales inspeccionadas; no representan el tamaño comprimido de descarga desde un registry.
-
-## Validación funcional y del contenedor
-
-Con la aplicación en ejecución:
-
-1. Abrir `/` y comprobar que se muestran las tarjetas con sus imágenes.
-2. Filtrar por marca y abrir una ficha en `/zapatillas/[id]` desde el catálogo.
-3. Abrir `/vista-3d`, activar el visor y comprobar la rotación y los acabados.
-
-Cuando se ejecute con Docker, consultar desde otra terminal:
+Para comprobar el contenedor desde otra terminal:
 
 ```sh
 docker ps --filter name=zentra-demo
 docker logs zentra-demo
+docker exec zentra-demo id
 ```
 
-El contenedor debe permanecer en ejecución y servir las rutas anteriores. Se verificaron respuestas HTTP 200 para `/`, `/vista-3d`, `/zapatillas/z0`, una fotografía, el modelo GLB y un archivo JavaScript. También se comprobó que el proceso se ejecuta con UID 1000 (`node`). Estas comprobaciones validan el arranque y la entrega de recursos; no sustituyen una revisión visual o interactiva completa del visor 3D.
+En el navegador, probá filtrar por marca, abrir una ficha y entrar a `/vista-3d`. La validación HTTP dio 200 para el catálogo, una ficha, la página 3D, una foto, el modelo GLB y un archivo JavaScript. El usuario del contenedor tiene UID 1000.
 
-## Integración continua con GitHub Actions
+Los resultados están en [el log del build](evidence/docker/build.txt), [el arranque](evidence/docker/runtime.txt) y [las comprobaciones del contenedor](evidence/docker/validation.txt).
 
-El workflow [Zentra CI](.github/workflows/ci.yml) se ejecuta en cada push y pull request. También se puede iniciar manualmente desde [Actions](https://github.com/danielmedinamauricio92-sketch/zentra-cicd-demo/actions/workflows/ci.yml), mediante **Run workflow**.
+## Cómo funciona GitHub Actions
 
-En un runner Ubuntu con Node.js 22 realiza los siguientes controles:
+El archivo [ci.yml](.github/workflows/ci.yml) define dos trabajos:
 
-1. Descarga el código e instala las versiones del lockfile con `npm ci`.
-2. Ejecuta `npm run test:demos`.
-3. Compila la aplicación con `npm run build`.
-4. Conserva los logs disponibles como un artifact `ci-logs-<run_id>-<intento>` durante 30 días, incluso si falla una prueba o el build.
+1. **Tests and production build:** instala las dependencias con `npm ci`, corre las pruebas y compila. Se ejecuta en cada push y pull request.
+2. **Publish and verify GHCR image:** si el primero pasa y la rama es `main`, construye la imagen y la publica en GHCR. Después la descarga, levanta un contenedor temporal y comprueba las rutas y el usuario. Al terminar elimina ese contenedor.
 
-Los comandos se ejecutan con Bash y propagación de errores en los pipes: guardar la salida con `tee` no oculta una falla de npm. Si falla una instalación o una prueba, los pasos posteriores de validación no continúan. El workflow tiene permisos de lectura sobre el código, no requiere secretos y utiliza las acciones fijadas a un commit específico.
+También se puede iniciar desde [Actions > Zentra CI](https://github.com/danielmedinamauricio92-sketch/zentra-cicd-demo/actions/workflows/ci.yml), con **Run workflow**. La publicación solo se habilita para `main`, tanto en pushes como en ejecuciones manuales. Las demás ramas y las pull requests no publican imágenes.
 
-Para validar una ejecución, abrir **Actions > Zentra CI**, seleccionar el commit y comprobar que el trabajo **Tests and production build** termina correctamente. Sus pasos permiten revisar el resultado de las pruebas y la compilación; los logs también se pueden descargar desde **Artifacts**. La [primera ejecución validada](https://github.com/danielmedinamauricio92-sketch/zentra-cicd-demo/actions/runs/47552219164), correspondiente al commit `8b1d422`, terminó con resultado `success`.
+Los logs se guardan durante 30 días en **Artifacts**, incluso cuando falla un control. Para revisar un resultado, abrí la ejecución y entrá al trabajo que quieras comprobar. Si fallan las pruebas, no se compila ni se publica la imagen. Para impedir además que alguien fusione un cambio con CI fallido, todavía falta configurar la protección de rama.
 
-No hay una regla de protección de rama configurada por este archivo; un workflow fallido por sí solo no impide fusionar cambios.
+## Imagen en GHCR
 
-## Publicación de imágenes en GHCR
+La imagen se publica en `ghcr.io/danielmedinamauricio92-sketch/zentra-cicd-demo`, con una etiqueta `sha-<commit completo>`. Así se puede relacionar cada imagen con el código que la generó.
 
-El trabajo **Publish and verify GHCR image** depende de que **Tests and production build** termine correctamente. Solo publica imágenes en pushes a `main` o ejecuciones manuales sobre esa rama. Las pull requests y las demás ramas ejecutan CI sin publicar.
+El resumen de la ejecución y el archivo `image.json`, dentro del artifact `registry-evidence-<run_id>-<intento>`, guardan la etiqueta y el digest. El digest identifica el contenido exacto de la imagen y sirve para fijar la versión que se desplegará.
 
-El registry utilizado es `ghcr.io/danielmedinamauricio92-sketch/zentra-cicd-demo`. Cada imagen recibe la etiqueta `sha-<SHA completo del commit>`. El resumen del trabajo y el artifact `registry-evidence-<run_id>-<intento>` registran también el digest de la imagen. Para identificar exactamente un artefacto desplegable, utilizar la referencia `ghcr.io/danielmedinamauricio92-sketch/zentra-cicd-demo@sha256:<digest>`.
+La publicación usa el `GITHUB_TOKEN` temporal de Actions. El permiso `packages: write` está asignado solo a ese trabajo; no hay contraseñas personales guardadas en el repo.
 
-La autenticación utiliza el `GITHUB_TOKEN` temporal del workflow. El permiso `packages: write` está limitado al trabajo que publica. No requiere agregar contraseñas ni tokens personales a los archivos del repositorio.
+La [primera publicación](https://github.com/danielmedinamauricio92-sketch/zentra-cicd-demo/actions/runs/47554393352) terminó correctamente, incluida la descarga y la prueba del contenedor dentro de GitHub Actions. La descarga sin iniciar sesión todavía no está verificada: la visibilidad del paquete en GHCR se configura por separado de la del repositorio.
 
-Después del push, el mismo trabajo descarga la imagen por digest, inicia un contenedor temporal, comprueba respuestas HTTP 200 en las rutas principales y verifica que el UID sea 1000. Al terminar, guarda las evidencias y elimina el contenedor de prueba.
+## Capturas de las validaciones
 
-La primera publicación todavía está pendiente de validación. La visibilidad del paquete GHCR se administra por separado de la del repositorio: una imagen privada requiere autenticación para descargarse. Se documentará la visibilidad efectiva al validar la publicación.
+Las capturas se tomaron el 5 de diciembre de 2026. Los logs y enlaces permiten revisar los resultados además de las imágenes.
 
-## Entorno de pruebas y despliegue automatizado
+### CI detectando una foto rota
 
-Pendiente de implementación. Esta sección se completará con los requisitos de herramientas, variables y secretos, comandos de Terraform, publicación de la imagen, aplicación de manifiestos Kubernetes y validación del rollout, Service, Ingress y HPA.
+En la rama `codex/ci-failure-demo` cambié la ruta de la foto del producto `z0` por una inexistente. La prueba que revisa las fotos falló y el build no se ejecutó. El cambio incorrecto no se llevó a `main`.
 
-Actualmente no hay infraestructura ni despliegues Kubernetes definidos en este repositorio.
+[Ejecución fallida](https://github.com/danielmedinamauricio92-sketch/zentra-cicd-demo/actions/runs/47552661795) - commit `d324b67`.
 
-## Validación del monitoreo y optimización de costos
+![Prueba fallida y compilación omitida](evidence/ci/fallo-pruebas.jpg)
 
-Pendiente de implementación. Se documentarán el acceso a Prometheus y Grafana, las métricas recolectadas, la comprobación de los targets y los dashboards. También se incluirán instrucciones para comprobar el escalado y apagar o eliminar los recursos del entorno de pruebas.
+### CI después de corregir la ruta
 
-## Evidencias de funcionamiento
+Restauré la foto original y volví a subir el cambio. Las pruebas y el build pasaron, sin cambiar el workflow ni desactivar controles.
 
-Comprobaciones locales realizadas el 5 de diciembre de 2026 con Next.js 16.4.5:
+[Ejecución corregida](https://github.com/danielmedinamauricio92-sketch/zentra-cicd-demo/actions/runs/47552777785) - commit `408a108`.
 
-| Comprobación | Resultado observado |
-| --- | --- |
-| `npm run test:demos` | 5 pruebas aprobadas. |
-| `npm run build` | Compilación y generación de páginas completadas correctamente. |
-| `npm audit --omit=dev` | 0 vulnerabilidades conocidas reportadas en dependencias de producción en esa consulta. |
+![Pruebas y compilación aprobadas](evidence/ci/correccion-exitosa.jpg)
 
-Evidencias de la imagen Docker validada el 5 de diciembre de 2026:
+Los datos de ambas ejecuciones están en [failure-and-recovery.json](evidence/ci/failure-and-recovery.json). La [primera ejecución de CI en main](https://github.com/danielmedinamauricio92-sketch/zentra-cicd-demo/actions/runs/47552219164) también quedó registrada en [first-run.json](evidence/ci/first-run.json).
 
-- [Log de construcción](evidence/docker/build.txt): pruebas, compilación, eliminación de dependencias de desarrollo y creación de la imagen.
-- [Log de arranque](evidence/docker/runtime.txt): servidor standalone iniciado correctamente.
-- [Validación HTTP e inspección](evidence/docker/validation.txt): rutas y recursos con respuesta 200, usuario sin root, identificador y tamaño de la imagen.
+### La demo en Docker
 
-La instalación completa, que incluye herramientas de desarrollo, reportó avisos de seguridad durante la primera construcción. Después de eliminar esas dependencias, npm reportó cero vulnerabilidades conocidas en las dependencias de producción. La revisión de las herramientas de desarrollo queda pendiente para la etapa de seguridad; no se considera validada la seguridad completa del proyecto ni de la imagen base.
+Catálogo abierto en `localhost:8081`, servido por el contenedor `zentra-demo` con la imagen `zentra-cicd-demo:local`.
 
-Evidencias de integración continua:
+![Catálogo funcionando en Docker](evidence/docker/demo-ejecutandose.jpg)
 
-- [Ejecución de Zentra CI aprobada](https://github.com/danielmedinamauricio92-sketch/zentra-cicd-demo/actions/runs/47552219164): instalación, pruebas y compilación exitosas en GitHub Actions.
-- [Artifact con logs](https://github.com/danielmedinamauricio92-sketch/zentra-cicd-demo/actions/runs/47552219164/artifacts/15946116848): `ci-logs-47552219164-1`, con vencimiento el 4 de enero de 2027; GitHub puede solicitar inicio de sesión para descargarlo.
-- [Registro de la ejecución](evidence/ci/first-run.json): estado, commit, fechas e identificador del artifact obtenidos de la API de GitHub.
+## Seguridad y tareas pendientes
 
-### Capturas de las validaciones
+La consulta `npm audit --omit=dev` dio cero vulnerabilidades conocidas en las dependencias de producción el 5 de diciembre de 2026. La instalación completa sí reportó avisos en las dependencias de desarrollo, que todavía hay que revisar. Tampoco se hicieron aún los análisis SAST, DAST ni el análisis de la imagen base.
 
-Capturas reales tomadas el 5 de diciembre de 2026. Los resultados del CI corresponden a una demostración en la rama `codex/ci-failure-demo`; el error intencional no se incorporó a `main`.
+Falta armar Terraform y los manifiestos de Kubernetes, conectar Prometheus y Grafana, y configurar las medidas de FinOps. Cuando estén probados, este README incluirá los comandos para levantar el entorno de pruebas, validar el despliegue, consultar las métricas y apagar los recursos.
 
-**Detección de un error:** en el commit `d324b67` se cambió la fotografía del producto `z0` por una ruta inexistente. La prueba de existencia de recursos falló, la compilación se omitió y el paso de conservación de logs se ejecutó correctamente. [Ver ejecución fallida](https://github.com/danielmedinamauricio92-sketch/zentra-cicd-demo/actions/runs/47552661795).
+## Entrega final
 
-![CI fallido: pruebas en rojo, compilación omitida y logs conservados](evidence/ci/fallo-pruebas.jpg)
+El informe reunirá la configuración, las instrucciones y las evidencias del pipeline completo. Se entregará como `PF+MEDINA.pdf` o mediante un enlace de Google Docs, con acceso para el evaluador. El informe y el enlace de Drive todavía están pendientes.
 
-**Recuperación después de corregir el error:** el commit `408a108` restauró la ruta original de la fotografía. Las pruebas y la compilación pasaron sin alterar el workflow ni desactivar controles. [Ver ejecución exitosa](https://github.com/danielmedinamauricio92-sketch/zentra-cicd-demo/actions/runs/47552777785). Los estados de los pasos y los artifacts de ambos casos están registrados en [la evidencia de falla y recuperación](evidence/ci/failure-and-recovery.json).
+## Recursos usados
 
-![CI corregido: pruebas y compilación aprobadas](evidence/ci/correccion-exitosa.jpg)
-
-**Aplicación ejecutándose en Docker:** catálogo servido desde `http://localhost:8081` por el contenedor `zentra-demo`, con la imagen `zentra-cicd-demo:local`. La captura muestra la interfaz y los recursos del catálogo; las comprobaciones HTTP y de usuario del contenedor se encuentran en [validation.txt](evidence/docker/validation.txt).
-
-![Catálogo de Zentra servido por el contenedor Docker local](evidence/docker/demo-ejecutandose.jpg)
-
-Faltan la imagen publicada, el despliegue Kubernetes, los resultados SAST/DAST y las capturas de métricas. Se incorporarán al validar cada componente.
-
-## Informe de entrega
-
-El informe final deberá incluir la arquitectura, los pasos de implementación, las configuraciones, las instrucciones de reproducción y las evidencias verificables. Se entregará como PDF con el nombre `PF+MEDINA.pdf` o mediante una URL de Google Docs, según el formato solicitado. El enlace compartido debe permitir el acceso al evaluador.
-
-El informe final y su enlace de Google Drive todavía no están disponibles. El proyecto no está listo para entregar hasta completar y validar los requisitos pendientes.
-
-## Créditos
-
-Las fotografías provienen del catálogo original de Zentra. El modelo 3D de referencia Materials Variants Shoe es de Shopify (2021), distribuido bajo [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [Recurso original](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/MaterialsVariantsShoe).
+Las fotos vienen del catálogo original de Zentra. El modelo 3D Materials Variants Shoe es de Shopify (2021), con licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [Modelo original](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/MaterialsVariantsShoe).
