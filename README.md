@@ -1,69 +1,126 @@
-# Zentra · Catálogo de zapatillas
+# Zentra | Proyecto final de CI/CD
 
-Demo de frontend con fotografías locales, precios de referencia y un visor 3D opcional. Funciona sin API ni base de datos.
+Aplicación de demostración utilizada para implementar y validar un pipeline de integración y entrega continuas. Zentra es un catálogo de zapatillas desarrollado con Next.js, React y TypeScript. Incluye filtros por marca, fichas de productos y un visor 3D opcional. Los datos y recursos están incluidos en el repositorio; no requiere API, base de datos ni credenciales para ejecutar la aplicación.
 
-## Cómo se preparó la entrega
+Repositorio público: [zentra-cicd-demo](https://github.com/danielmedinamauricio92-sketch/zentra-cicd-demo).
 
-1. Se separó la demo de Zentra del ecommerce original y se inicializó un repositorio Git propio. La ruta `/` muestra el catálogo de Vans y Puma.
-2. Se copiaron los datos de muestra a `src/data/zentraDemoProducts.json` y los recursos locales a `public/demos/`. Las tarjetas se generan a partir de ese JSON.
-3. Se reutilizó el visor de calzado con `@google/model-viewer`. La foto de referencia se muestra primero y el GLB se carga al pulsar **Activar vista 3D**. Los tres acabados pertenecen al modelo de muestra.
-4. Se aplicó Aurora Pastel mediante variables de CSS en `src/app/catalog.css`. Los fondos claros conservan el color original de las fotos y el violeta oscuro da contraste a los textos y controles.
-5. Se creó un Dockerfile de dos etapas. La primera instala las versiones del lockfile con `npm ci`, ejecuta Vitest y compila Next.js. La segunda copia la compilación, las dependencias de ejecución y los recursos locales, y arranca como usuario `node`.
+## Alcance y estado de la entrega
 
-## Paleta Aurora Pastel
+El proyecto se desarrolla por etapas. La siguiente tabla distingue los componentes disponibles de los requisitos que todavía deben implementarse y validarse.
 
-El encabezado de navegación comparte la paleta entre el catálogo, las fichas y la vista 3D.
+| Requisito | Implementación y estado |
+| --- | --- |
+| Aplicación y repositorio independiente | Disponible: código, recursos locales y pruebas automatizadas. |
+| Docker multi-stage | Dockerfile disponible con etapas de construcción y ejecución. Falta validar la imagen en Docker. |
+| Terraform | Pendiente: infraestructura parametrizable y organizada en módulos. |
+| Pipeline CI/CD | Pendiente: build, test, publicación de imágenes, provisionamiento y despliegue automatizados. |
+| Kubernetes | Pendiente: Deployment, Service, Ingress y HPA. |
+| SAST y DAST | Pendiente: análisis estático y análisis de la aplicación desplegada. |
+| Prometheus y Grafana | Pendiente: recolección de métricas y dashboards. |
+| FinOps | Pendiente: límites de recursos, escalado y apagado o eliminación de recursos sin uso. |
+| Evidencias e informe final | Pendiente: logs, capturas y enlaces verificables de la ejecución completa. |
 
-| Color | Hex | Uso |
-| --- | --- | --- |
-| Lavanda | `#E9D5FF` | Inicio del degradado y controles de acabados |
-| Rosa | `#FFB5D7` | Centro del degradado |
-| Durazno | `#FFD6A5` | Final del degradado |
-| Menta | `#B5EAD7` | Fondo de la sección 3D |
-| Blanco suave | `#FAFAFA` | Fondo general y superficies de imagen |
+El entorno previsto es Kubernetes local, sin contratar servicios cloud. La configuración de Terraform y su correspondencia con los requisitos de infraestructura se documentarán cuando se implementen.
 
-Para editar los colores, cambiá las variables del bloque `:root`. Los tonos auxiliares `#281B37` y `#542B78` se usan para texto, controles activos y foco de teclado. La grilla se adapta al espacio disponible y el visor pasa a una columna en pantallas angostas.
+## Requisitos para ejecutar la aplicación
 
-## Ejecutar con Docker
+- Git.
+- Node.js 22 y npm para ejecutar sin contenedores.
+- Docker Desktop con el motor Linux iniciado para construir y ejecutar la imagen.
+- Acceso a internet durante la instalación de dependencias y la descarga de imágenes base.
+
+## Ejecución local
 
 ```sh
-docker build -t zentra-demo .
-docker run --rm -p 127.0.0.1:8081:3000 zentra-demo
+git clone https://github.com/danielmedinamauricio92-sketch/zentra-cicd-demo.git
+cd zentra-cicd-demo
+npm ci
+npm run dev
 ```
 
-Abrí http://localhost:8081. La construcción de la imagen ejecuta las pruebas antes de compilar Next.js.
+Abrir [http://localhost:3000](http://localhost:3000). No es necesario crear un archivo `.env`.
 
-Para volver a probar un cambio de código, detené el contenedor con **Ctrl+C**, reconstruí la imagen y volvé a ejecutar el comando `docker run`.
+## Pruebas y compilación de producción
 
-## Verificación
-
-El catálogo en `/` filtra por marca en el navegador. Cada tarjeta abre una ficha en `/zapatillas/[id]`, generada durante la compilación a partir del JSON local. La página `/vista-3d` contiene el visor de referencia. Las tres rutas se sirven desde el mismo contenedor.
-
-Con Node.js 22, también podés correr las comprobaciones sin Docker.
+Desde la raíz del repositorio:
 
 ```sh
-npm ci
 npm run test:demos
 npm run build
+npm start
 ```
 
-Las pruebas cubren el filtro de marca y los enlaces a fichas, la existencia de las fotos, el estado alternativo ante una imagen fallida, los tres acabados del GLB y la activación del visor bajo demanda. Para revisar la entrega en el navegador, filtrá por marca, abrí una ficha y seguí el enlace a la vista 3D. Probá rotar el modelo y cambiar de acabado.
+Las pruebas verifican el filtro por marca, los enlaces a las fichas, la existencia de las fotografías, el comportamiento ante imágenes fallidas y la configuración y activación del visor 3D. La compilación genera las páginas de producción. `npm start` sirve esa compilación en el puerto 3000; debe ejecutarse después de un build exitoso y sin otro proceso ocupando el puerto.
 
-## Validación de la base para CI/CD
+Para consultar vulnerabilidades conocidas en las dependencias de producción:
 
-El 5 de diciembre de 2026 se actualizó Next.js de la versión instalada 16.4.2
-a 16.4.5 para corregir los avisos de seguridad detectados por npm. Se fijaron
-las versiones de `next` y `eslint-config-next` y se actualizó el lockfile.
+```sh
+npm audit --omit=dev
+```
 
-Comprobaciones ejecutadas después de la actualización:
+Esta auditoría de dependencias es un control complementario; no reemplaza los análisis SAST y DAST requeridos por la actividad.
 
-- `npm run test:demos`: 5 pruebas aprobadas.
-- `npm run build`: compilación de producción y generación de páginas correctas.
-- `npm audit --omit=dev`: 0 vulnerabilidades conocidas en dependencias de producción
-  al momento de la consulta. Esta auditoría no reemplaza SAST ni DAST.
+## Construcción y ejecución con Docker
 
-La imagen Docker todavía debe construirse y probarse con Docker Desktop en ejecución.
+```sh
+docker build -t zentra-cicd-demo:local .
+docker run --rm --name zentra-demo -p 127.0.0.1:8081:3000 zentra-cicd-demo:local
+```
 
-## Créditos de los recursos
+Abrir [http://localhost:8081](http://localhost:8081). Para detener el contenedor, presionar `Ctrl+C` en la terminal donde se está ejecutando.
 
-Las fotos provienen del catálogo original de Zentra. El modelo 3D de referencia Materials Variants Shoe es de Shopify (2021) y se distribuye bajo [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [Modelo y captura originales](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/MaterialsVariantsShoe)
+El Dockerfile utiliza dos etapas:
+
+1. **Construcción:** instala las dependencias con `npm ci`, ejecuta las pruebas, compila la aplicación y elimina las dependencias de desarrollo.
+2. **Ejecución:** copia la compilación, las dependencias de producción y los recursos públicos. Ejecuta la aplicación como usuario `node`, sin privilegios de root, en el puerto 3000.
+
+El archivo `.dockerignore` excluye dependencias locales, compilaciones anteriores, archivos de entorno e historial Git del contexto de construcción.
+
+## Validación funcional y del contenedor
+
+Con la aplicación en ejecución:
+
+1. Abrir `/` y comprobar que se muestran las tarjetas con sus imágenes.
+2. Filtrar por marca y abrir una ficha en `/zapatillas/[id]` desde el catálogo.
+3. Abrir `/vista-3d`, activar el visor y comprobar la rotación y los acabados.
+
+Cuando se ejecute con Docker, consultar desde otra terminal:
+
+```sh
+docker ps --filter name=zentra-demo
+docker logs zentra-demo
+```
+
+El contenedor debe permanecer en ejecución y servir las rutas anteriores. La validación de la imagen Docker todavía está pendiente; estos comandos son instrucciones reproducibles, no evidencia de un despliegue realizado.
+
+## Entorno de pruebas y despliegue automatizado
+
+Pendiente de implementación. Esta sección se completará con los requisitos de herramientas, variables y secretos, comandos de Terraform, publicación de la imagen, aplicación de manifiestos Kubernetes y validación del rollout, Service, Ingress y HPA.
+
+Actualmente no hay workflows de GitHub Actions ni infraestructura o despliegues Kubernetes definidos en este repositorio.
+
+## Validación del monitoreo y optimización de costos
+
+Pendiente de implementación. Se documentarán el acceso a Prometheus y Grafana, las métricas recolectadas, la comprobación de los targets y los dashboards. También se incluirán instrucciones para comprobar el escalado y apagar o eliminar los recursos del entorno de pruebas.
+
+## Evidencias de funcionamiento
+
+Comprobaciones locales realizadas el 5 de diciembre de 2026 con Next.js 16.4.5:
+
+| Comprobación | Resultado observado |
+| --- | --- |
+| `npm run test:demos` | 5 pruebas aprobadas. |
+| `npm run build` | Compilación y generación de páginas completadas correctamente. |
+| `npm audit --omit=dev` | 0 vulnerabilidades conocidas reportadas en dependencias de producción en esa consulta. |
+
+Estos resultados son un resumen de las comprobaciones locales; todavía no se adjuntaron sus logs ni capturas como evidencias de entrega. Faltan los enlaces a ejecuciones del pipeline, la imagen publicada, el despliegue Kubernetes, los resultados SAST/DAST y las capturas de métricas. Se incorporarán al validar cada componente.
+
+## Informe de entrega
+
+El informe final deberá incluir la arquitectura, los pasos de implementación, las configuraciones, las instrucciones de reproducción y las evidencias verificables. Se entregará como PDF con el nombre `PF+MEDINA.pdf` o mediante una URL de Google Docs, según el formato solicitado. El enlace compartido debe permitir el acceso al evaluador.
+
+El informe final y su enlace de Google Drive todavía no están disponibles. El proyecto no está listo para entregar hasta completar y validar los requisitos pendientes.
+
+## Créditos
+
+Las fotografías provienen del catálogo original de Zentra. El modelo 3D de referencia Materials Variants Shoe es de Shopify (2021), distribuido bajo [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [Recurso original](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/MaterialsVariantsShoe).
