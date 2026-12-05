@@ -145,6 +145,22 @@ Evidencias de integración continua:
 - [Artifact con logs](https://github.com/danielmedinamauricio92-sketch/zentra-cicd-demo/actions/runs/47552219164/artifacts/15946116848): `ci-logs-47552219164-1`, con vencimiento el 4 de enero de 2027; GitHub puede solicitar inicio de sesión para descargarlo.
 - [Registro de la ejecución](evidence/ci/first-run.json): estado, commit, fechas e identificador del artifact obtenidos de la API de GitHub.
 
+### Capturas de las validaciones
+
+Capturas reales tomadas el 5 de diciembre de 2026. Los resultados del CI corresponden a una demostración en la rama `codex/ci-failure-demo`; el error intencional no se incorporó a `main`.
+
+**Detección de un error:** en el commit `d324b67` se cambió la fotografía del producto `z0` por una ruta inexistente. La prueba de existencia de recursos falló, la compilación se omitió y el paso de conservación de logs se ejecutó correctamente. [Ver ejecución fallida](https://github.com/danielmedinamauricio92-sketch/zentra-cicd-demo/actions/runs/47552661795).
+
+![CI fallido: pruebas en rojo, compilación omitida y logs conservados](evidence/ci/fallo-pruebas.jpg)
+
+**Recuperación después de corregir el error:** el commit `408a108` restauró la ruta original de la fotografía. Las pruebas y la compilación pasaron sin alterar el workflow ni desactivar controles. [Ver ejecución exitosa](https://github.com/danielmedinamauricio92-sketch/zentra-cicd-demo/actions/runs/47552777785). Los estados de los pasos y los artifacts de ambos casos están registrados en [la evidencia de falla y recuperación](evidence/ci/failure-and-recovery.json).
+
+![CI corregido: pruebas y compilación aprobadas](evidence/ci/correccion-exitosa.jpg)
+
+**Aplicación ejecutándose en Docker:** catálogo servido desde `http://localhost:8081` por el contenedor `zentra-demo`, con la imagen `zentra-cicd-demo:local`. La captura muestra la interfaz y los recursos del catálogo; las comprobaciones HTTP y de usuario del contenedor se encuentran en [validation.txt](evidence/docker/validation.txt).
+
+![Catálogo de Zentra servido por el contenedor Docker local](evidence/docker/demo-ejecutandose.jpg)
+
 Faltan la imagen publicada, el despliegue Kubernetes, los resultados SAST/DAST y las capturas de métricas. Se incorporarán al validar cada componente.
 
 ## Informe de entrega
