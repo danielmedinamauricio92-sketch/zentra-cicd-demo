@@ -13,7 +13,7 @@ El proyecto se desarrolla por etapas. La siguiente tabla distingue los component
 | Aplicación y repositorio independiente | Disponible: código, recursos locales y pruebas automatizadas. |
 | Docker multi-stage | Validado: imagen con salida standalone, pruebas y compilación durante el build, ejecución sin root y comprobaciones HTTP. |
 | Terraform | Pendiente: infraestructura parametrizable y organizada en módulos. |
-| Pipeline CI/CD | CI validado en GitHub Actions: instalación, pruebas, build y conservación de logs. Publicación de imágenes, provisionamiento y despliegue pendientes. |
+| Pipeline CI/CD | CI validado. Publicación y verificación de imágenes en GHCR configuradas, pendientes de su primera ejecución. Provisionamiento y despliegue pendientes. |
 | Kubernetes | Pendiente: Deployment, Service, Ingress y HPA. |
 | SAST y DAST | Pendiente: análisis estático y análisis de la aplicación desplegada. |
 | Prometheus y Grafana | Pendiente: recolección de métricas y dashboards. |
@@ -109,7 +109,19 @@ Los comandos se ejecutan con Bash y propagación de errores en los pipes: guarda
 
 Para validar una ejecución, abrir **Actions > Zentra CI**, seleccionar el commit y comprobar que el trabajo **Tests and production build** termina correctamente. Sus pasos permiten revisar el resultado de las pruebas y la compilación; los logs también se pueden descargar desde **Artifacts**. La [primera ejecución validada](https://github.com/danielmedinamauricio92-sketch/zentra-cicd-demo/actions/runs/47552219164), correspondiente al commit `8b1d422`, terminó con resultado `success`.
 
-Este workflow verifica la aplicación. La publicación de imágenes y el despliegue se incorporarán en las siguientes etapas. No hay una regla de protección de rama configurada por este archivo; un workflow fallido por sí solo no impide fusionar cambios.
+No hay una regla de protección de rama configurada por este archivo; un workflow fallido por sí solo no impide fusionar cambios.
+
+## Publicación de imágenes en GHCR
+
+El trabajo **Publish and verify GHCR image** depende de que **Tests and production build** termine correctamente. Solo publica imágenes en pushes a `main` o ejecuciones manuales sobre esa rama. Las pull requests y las demás ramas ejecutan CI sin publicar.
+
+El registry utilizado es `ghcr.io/danielmedinamauricio92-sketch/zentra-cicd-demo`. Cada imagen recibe la etiqueta `sha-<SHA completo del commit>`. El resumen del trabajo y el artifact `registry-evidence-<run_id>-<intento>` registran también el digest de la imagen. Para identificar exactamente un artefacto desplegable, utilizar la referencia `ghcr.io/danielmedinamauricio92-sketch/zentra-cicd-demo@sha256:<digest>`.
+
+La autenticación utiliza el `GITHUB_TOKEN` temporal del workflow. El permiso `packages: write` está limitado al trabajo que publica. No requiere agregar contraseñas ni tokens personales a los archivos del repositorio.
+
+Después del push, el mismo trabajo descarga la imagen por digest, inicia un contenedor temporal, comprueba respuestas HTTP 200 en las rutas principales y verifica que el UID sea 1000. Al terminar, guarda las evidencias y elimina el contenedor de prueba.
+
+La primera publicación todavía está pendiente de validación. La visibilidad del paquete GHCR se administra por separado de la del repositorio: una imagen privada requiere autenticación para descargarse. Se documentará la visibilidad efectiva al validar la publicación.
 
 ## Entorno de pruebas y despliegue automatizado
 

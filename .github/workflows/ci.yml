@@ -63,3 +63,115 @@ jobs:
           path: ${{ runner.temp }}/zentra-ci/
           retention-days: 30
           if-no-files-found: warn
+
+  publish-image:
+    name: Publish and verify GHCR image
+    needs: test-and-build
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Prepare image name and evidence directory
+        id: image
+        run: |
+          mkdir -p "$RUNNER_TEMP/zentra-registry"
+          echo "name=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push commit image
+        id: build
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          push: true
+          platforms: linux/amd64
+          tags: ${{ steps.image.outputs.name }}:sha-${{ github.sha }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.title=Zentra CI/CD demo
+          cache-from: type=gha,scope=zentra-image
+          cache-to: type=gha,mode=max,scope=zentra-image
+
+      - name: Record published image
+        env:
+          IMAGE: ${{ steps.image.outputs.name }}
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          node - <<'NODE' > "$RUNNER_TEMP/zentra-registry/image.json"
+          const e = process.env;
+          console.log(JSON.stringify({
+            image: e.IMAGE,
+            tag: `sha-${e.GITHUB_SHA}`,
+            digest: e.DIGEST,
+            reference: `${e.IMAGE}@${e.DIGEST}`,
+            commit: e.GITHUB_SHA,
+            run_url: `${e.GITHUB_SERVER_URL}/${e.GITHUB_REPOSITORY}/actions/runs/${e.GITHUB_RUN_ID}`
+          }, null, 2));
+          NODE
+          cat "$RUNNER_TEMP/zentra-registry/image.json"
+          {
+            echo '### Published Docker image'
+            echo "- Tag: \`$IMAGE:sha-$GITHUB_SHA\`"
+            echo "- Digest reference: \`$IMAGE@$DIGEST\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Pull and smoke test published image
+        env:
+          IMAGE: ${{ steps.image.outputs.name }}
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          docker pull "$IMAGE@$DIGEST" 2>&1 | tee "$RUNNER_TEMP/zentra-registry/pull.log"
+          docker run --detach --name zentra-registry-smoke \
+            --publish 127.0.0.1:18081:3000 "$IMAGE@$DIGEST"
+          for attempt in {1..30}; do
+            if curl --fail --silent --output /dev/null http://127.0.0.1:18081/; then
+              break
+            fi
+            sleep 2
+          done
+          for route in / /vista-3d /zapatillas/z0 /demos/zentra/z0-photo.webp /demos/models/shoe.glb; do
+            code=$(curl --fail --silent --show-error --output /dev/null --write-out '%{http_code}' "http://127.0.0.1:18081$route")
+            test "$code" = 200
+            printf '%s HTTP %s\n' "$route" "$code" | tee -a "$RUNNER_TEMP/zentra-registry/smoke.log"
+          done
+          uid=$(docker exec zentra-registry-smoke id -u)
+          test "$uid" = 1000
+          printf 'Runtime UID: %s\n' "$uid" | tee -a "$RUNNER_TEMP/zentra-registry/smoke.log"
+
+      - name: Collect runtime logs and remove smoke container
+        if: ${{ always() }}
+        run: |
+          if docker container inspect zentra-registry-smoke > /dev/null 2>&1; then
+            docker logs zentra-registry-smoke > "$RUNNER_TEMP/zentra-registry/runtime.log" 2>&1
+            docker rm --force zentra-registry-smoke
+          fi
+
+      - name: Upload registry verification evidence
+        if: ${{ always() }}
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: registry-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/zentra-registry/
+          retention-days: 30
+          if-no-files-found: warn
