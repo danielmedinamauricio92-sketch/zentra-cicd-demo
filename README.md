@@ -13,7 +13,7 @@ El proyecto se desarrolla por etapas. La siguiente tabla distingue los component
 | Aplicación y repositorio independiente | Disponible: código, recursos locales y pruebas automatizadas. |
 | Docker multi-stage | Validado: imagen con salida standalone, pruebas y compilación durante el build, ejecución sin root y comprobaciones HTTP. |
 | Terraform | Pendiente: infraestructura parametrizable y organizada en módulos. |
-| Pipeline CI/CD | Pendiente: build, test, publicación de imágenes, provisionamiento y despliegue automatizados. |
+| Pipeline CI/CD | CI definido con pruebas y build en GitHub Actions; pendiente validar su primera ejecución. Publicación de imágenes, provisionamiento y despliegue pendientes. |
 | Kubernetes | Pendiente: Deployment, Service, Ingress y HPA. |
 | SAST y DAST | Pendiente: análisis estático y análisis de la aplicación desplegada. |
 | Prometheus y Grafana | Pendiente: recolección de métricas y dashboards. |
@@ -94,11 +94,28 @@ docker logs zentra-demo
 
 El contenedor debe permanecer en ejecución y servir las rutas anteriores. Se verificaron respuestas HTTP 200 para `/`, `/vista-3d`, `/zapatillas/z0`, una fotografía, el modelo GLB y un archivo JavaScript. También se comprobó que el proceso se ejecuta con UID 1000 (`node`). Estas comprobaciones validan el arranque y la entrega de recursos; no sustituyen una revisión visual o interactiva completa del visor 3D.
 
+## Integración continua con GitHub Actions
+
+El workflow [Zentra CI](.github/workflows/ci.yml) se ejecuta en cada push y pull request. También se puede iniciar manualmente desde [Actions](https://github.com/danielmedinamauricio92-sketch/zentra-cicd-demo/actions/workflows/ci.yml), mediante **Run workflow**.
+
+En un runner Ubuntu con Node.js 22 realiza los siguientes controles:
+
+1. Descarga el código e instala las versiones del lockfile con `npm ci`.
+2. Ejecuta `npm run test:demos`.
+3. Compila la aplicación con `npm run build`.
+4. Conserva los logs disponibles como un artifact `ci-logs-<run_id>-<intento>` durante 30 días, incluso si falla una prueba o el build.
+
+Los comandos se ejecutan con Bash y propagación de errores en los pipes: guardar la salida con `tee` no oculta una falla de npm. Si falla una instalación o una prueba, los pasos posteriores de validación no continúan. El workflow tiene permisos de lectura sobre el código, no requiere secretos y utiliza las acciones fijadas a un commit específico.
+
+Para validar una ejecución, abrir **Actions > Zentra CI**, seleccionar el commit y comprobar que el trabajo **Tests and production build** termina correctamente. Sus pasos permiten revisar el resultado de las pruebas y la compilación; los logs también se pueden descargar desde **Artifacts**. La primera ejecución todavía está pendiente de validación.
+
+Este workflow verifica la aplicación. La publicación de imágenes y el despliegue se incorporarán en las siguientes etapas. No hay una regla de protección de rama configurada por este archivo; un workflow fallido por sí solo no impide fusionar cambios.
+
 ## Entorno de pruebas y despliegue automatizado
 
 Pendiente de implementación. Esta sección se completará con los requisitos de herramientas, variables y secretos, comandos de Terraform, publicación de la imagen, aplicación de manifiestos Kubernetes y validación del rollout, Service, Ingress y HPA.
 
-Actualmente no hay workflows de GitHub Actions ni infraestructura o despliegues Kubernetes definidos en este repositorio.
+Actualmente no hay infraestructura ni despliegues Kubernetes definidos en este repositorio.
 
 ## Validación del monitoreo y optimización de costos
 
