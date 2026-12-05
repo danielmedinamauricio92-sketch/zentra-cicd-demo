@@ -191,6 +191,10 @@ Las comprobaciones del 5 de diciembre de 2026 quedaron guardadas en [evidence/te
 
 El workflow [Validar Terraform](.github/workflows/terraform.yml) revisa el formato y la configuración cuando cambian los archivos de Terraform. Usa el lockfile y no configura el backend ni crea infraestructura. La ejecución del provisionamiento dentro del pipeline queda pendiente para la integración con el despliegue.
 
+La [primera ejecución en GitHub](https://github.com/danielmedinamauricio92-sketch/zentra-cicd-demo/actions/runs/47557439599) pasó todos los controles. Sus datos están en [ejecucion-github.json](evidence/terraform/ejecucion-github.json).
+
+![Formato y configuración de Terraform aprobados en GitHub Actions](evidence/terraform/validacion-github.jpg)
+
 ### Eliminar el entorno
 
 Cuando no lo uses, podés liberar los recursos con:

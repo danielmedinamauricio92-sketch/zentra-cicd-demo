@@ -1,0 +1,50 @@
+{
+  "workflow": "Validar Terraform",
+  "run_url": "https://github.com/danielmedinamauricio92-sketch/zentra-cicd-demo/actions/runs/47557439599",
+  "commit": "60dbf65dca9cc4d02ac4e2aa4f353b874cda01f1",
+  "status": "completed",
+  "conclusion": "success",
+  "created_at": "2026-12-05T19:04:30Z",
+  "jobs": [
+    {
+      "name": "Formato y configuración de Terraform",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Descargar el código",
+          "conclusion": "success"
+        },
+        {
+          "name": "Preparar Terraform 1.17.3",
+          "conclusion": "success"
+        },
+        {
+          "name": "Revisar el formato",
+          "conclusion": "success"
+        },
+        {
+          "name": "Instalar los providers sin configurar el estado local",
+          "conclusion": "success"
+        },
+        {
+          "name": "Validar la configuración",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Descargar el código",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    }
+  ],
+  "scope": "Validación de formato y configuración. Este workflow no crea ni destruye infraestructura.",
+  "source": "GitHub Actions REST API"
+}
