@@ -1,0 +1,58 @@
+[
+  {
+    "id": "z0",
+    "name": "VANS KNU NEGRO/BLANCO",
+    "price": 34000,
+    "image": "/demos/zentra/z0-photo.webp",
+    "category": "Vans",
+    "note": "Selección del catálogo existente. Precio de referencia; talles y disponibilidad simulados."
+  },
+  {
+    "id": "z1",
+    "name": "VANS KNU NEGRO TOTAL",
+    "price": 34000,
+    "image": "/demos/zentra/z1-photo.webp",
+    "category": "Vans",
+    "note": "Selección del catálogo existente. Precio de referencia; talles y disponibilidad simulados."
+  },
+  {
+    "id": "z2",
+    "name": "VANS KNU NEGRO/ MOSTAZA",
+    "price": 34000,
+    "image": "/demos/zentra/z2-photo.webp",
+    "category": "Vans",
+    "note": "Selección del catálogo existente. Precio de referencia; talles y disponibilidad simulados."
+  },
+  {
+    "id": "z3",
+    "name": "VANS KNU MARRON",
+    "price": 25000,
+    "image": "/demos/zentra/z3-photo.webp",
+    "category": "Vans",
+    "note": "Selección del catálogo existente. Precio de referencia; talles y disponibilidad simulados."
+  },
+  {
+    "id": "z12",
+    "name": "PUMA SUEDE XL AZUL",
+    "price": 15000,
+    "image": "/demos/zentra/z12-photo.webp",
+    "category": "Puma",
+    "note": "Selección del catálogo existente. Precio de referencia; talles y disponibilidad simulados."
+  },
+  {
+    "id": "z13",
+    "name": "PUMA SUEDE XL ROJO",
+    "price": 15000,
+    "image": "/demos/zentra/z13-photo.webp",
+    "category": "Puma",
+    "note": "Selección del catálogo existente. Precio de referencia; talles y disponibilidad simulados."
+  },
+  {
+    "id": "z14",
+    "name": "PUMA 180 NEGRO",
+    "price": 41000,
+    "image": "/demos/zentra/z14-photo.webp",
+    "category": "Puma",
+    "note": "Selección del catálogo existente. Precio de referencia; talles y disponibilidad simulados."
+  }
+]

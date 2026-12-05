@@ -1,0 +1,101 @@
+.demo-three {
+  display: grid;
+  grid-template-columns: 0.8fr 1.2fr;
+  gap: 8%;
+  align-items: center;
+  padding: 65px 5%;
+  background: #e6e8e0;
+}
+.demo-three-copy h2 {
+  font:
+    700 clamp(35px, 4vw, 58px)/1.05 Arial,
+    sans-serif;
+  letter-spacing: -0.055em;
+  margin: 20px 0;
+}
+.demo-three-copy > p:not(.demo-eyebrow) {
+  font-size: 13px;
+  line-height: 1.8;
+  max-width: 410px;
+}
+.demo-three-copy > a {
+  display: inline-block;
+  font-size: 10px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  margin-top: 18px;
+}
+.demo-three-stage {
+  position: relative;
+  height: 390px;
+  background: #f6f6f0;
+  border: 1px solid var(--line, #cbd5c1);
+  overflow: hidden;
+}
+.demo-three-activate {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.demo-three-activate:hover {
+  transform: translateX(-50%);
+}
+.demo-three-loading {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #202a20;
+  color: #f6f6f0;
+  padding: 12px 20px;
+  font-size: 12px;
+}
+.demo-three-variants {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 15px;
+}
+.demo-three-variants button {
+  padding: 9px 15px;
+  border: 1px solid var(--line, #cbd5c1);
+  background: transparent;
+  font-size: 11px;
+}
+.demo-three-variants button[aria-pressed="true"] {
+  background: var(--ink, #202a20);
+  color: var(--paper, #f6f6f0);
+}
+.demo-three > div > .demo-footnote {
+  text-align: center;
+  margin-top: 12px;
+}
+@media (max-width: 700px) {
+  .demo-three {
+    grid-template-columns: 1fr;
+    gap: 28px;
+    padding: 40px 5%;
+  }
+  .demo-three-stage {
+    height: 310px;
+  }
+}
+
+.demo-three .demo-three-activate {
+  padding: 12px 20px;
+  background: #202a20;
+  color: #f6f6f0;
+  cursor: pointer;
+}
+.demo-three .demo-three-activate:disabled {
+  cursor: wait;
+}
+.demo-three-stage .demo-photo-error {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+}
