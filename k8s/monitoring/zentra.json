@@ -212,7 +212,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(rate(traefik_service_requests_total{service=\"zentra-zentra-80@kubernetes\"}[1m]))",
+          "expr": "sum(rate(traefik_service_requests_total{service=\"zentra-zentra-http@kubernetes\"}[1m]))",
           "legendFormat": "{{job}}{{deployment}}",
           "datasource": {
             "type": "prometheus",
@@ -254,7 +254,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "histogram_quantile(0.95, sum by(le) (rate(traefik_service_request_duration_seconds_bucket{service=\"zentra-zentra-80@kubernetes\"}[1m])))",
+          "expr": "histogram_quantile(0.95, sum by(le) (rate(traefik_service_request_duration_seconds_bucket{service=\"zentra-zentra-http@kubernetes\"}[1m])))",
           "legendFormat": "{{job}}{{deployment}}",
           "datasource": {
             "type": "prometheus",
@@ -296,7 +296,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by(code) (rate(traefik_service_requests_total{service=\"zentra-zentra-80@kubernetes\"}[1m]))",
+          "expr": "sum by(code) (rate(traefik_service_requests_total{service=\"zentra-zentra-http@kubernetes\"}[1m]))",
           "legendFormat": "HTTP {{code}}",
           "datasource": {
             "type": "prometheus",

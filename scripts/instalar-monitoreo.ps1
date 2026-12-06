@@ -1,4 +1,7 @@
-param([string]$Context = 'kind-zentra-local')
+param(
+    [string]$Context = 'kind-zentra-local',
+    [ValidateRange(60, 900)][int]$TimeoutSeconds = 600
+)
 
 $ErrorActionPreference = 'Stop'
 $repoRoot = Split-Path -Parent $PSScriptRoot
@@ -41,7 +44,7 @@ Invoke-ProjectKubectl apply -f (Join-Path $repoRoot 'k8s/addons/traefik.yaml')
 Invoke-ProjectKubectl apply -k (Join-Path $repoRoot 'k8s/monitoring')
 Invoke-ProjectKubectl -n ingress-system rollout status deployment/zentra-traefik --timeout=240s
 foreach ($name in @('kube-state-metrics', 'prometheus', 'grafana')) {
-    Invoke-ProjectKubectl -n monitoring rollout status "deployment/$name" --timeout=300s
+    Invoke-ProjectKubectl -n monitoring rollout status "deployment/$name" "--timeout=$($TimeoutSeconds)s"
 }
 Write-Output 'Monitoreo instalado. La contraseña de admin está en .local/grafana-admin-password.'
 Write-Output 'Abrir Grafana mediante port-forward en localhost:3001; no se publica por Ingress.'

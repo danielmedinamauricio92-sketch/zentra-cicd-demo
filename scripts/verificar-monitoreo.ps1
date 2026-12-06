@@ -43,11 +43,11 @@ do {
     # Mantener muestras entre scrapes para que rate y p95 tengan datos.
     Invoke-WebRequest -UseBasicParsing -Uri "$ApplicationUrl/" -TimeoutSec 10 | Out-Null
     $up = @(Get-PrometheusQuery 'up{job=~"prometheus|traefik|kube-state-metrics"}')
-    $traffic = @(Get-PrometheusQuery 'sum(traefik_service_requests_total{service="zentra-zentra-80@kubernetes"})')
+    $traffic = @(Get-PrometheusQuery 'sum(traefik_service_requests_total{service="zentra-zentra-http@kubernetes"})')
     $replicas = @(Get-PrometheusQuery 'kube_deployment_status_replicas_available{namespace="zentra",deployment="zentra"}')
     $hpa = @(Get-PrometheusQuery 'kube_horizontalpodautoscaler_status_desired_replicas{namespace="zentra",horizontalpodautoscaler="zentra"}')
-    $rates = @(Get-PrometheusQuery 'sum(rate(traefik_service_requests_total{service="zentra-zentra-80@kubernetes"}[1m]))')
-    $latency = @(Get-PrometheusQuery 'histogram_quantile(0.95, sum by(le) (rate(traefik_service_request_duration_seconds_bucket{service="zentra-zentra-80@kubernetes"}[1m])))')
+    $rates = @(Get-PrometheusQuery 'sum(rate(traefik_service_requests_total{service="zentra-zentra-http@kubernetes"}[1m]))')
+    $latency = @(Get-PrometheusQuery 'histogram_quantile(0.95, sum by(le) (rate(traefik_service_request_duration_seconds_bucket{service="zentra-zentra-http@kubernetes"}[1m])))')
     $ready = $up.Count -eq 3 -and @($up | Where-Object { $_.value[1] -ne '1' }).Count -eq 0 -and
         $traffic.Count -gt 0 -and [double]$traffic[0].value[1] -gt 0 -and
         $replicas.Count -gt 0 -and [double]$replicas[0].value[1] -ge 2 -and
