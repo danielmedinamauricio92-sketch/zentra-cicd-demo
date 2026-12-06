@@ -1,0 +1,32 @@
+namespace/zentra created
+serviceaccount/metrics-server created
+clusterrole.rbac.authorization.k8s.io/system:aggregated-metrics-reader created
+clusterrole.rbac.authorization.k8s.io/system:metrics-server created
+rolebinding.rbac.authorization.k8s.io/metrics-server-auth-reader created
+clusterrolebinding.rbac.authorization.k8s.io/metrics-server:system:auth-delegator created
+clusterrolebinding.rbac.authorization.k8s.io/system:metrics-server created
+service/metrics-server created
+deployment.apps/metrics-server created
+apiservice.apiregistration.k8s.io/v1beta1.metrics.k8s.io created
+namespace/ingress-system created
+serviceaccount/zentra-traefik created
+clusterrole.rbac.authorization.k8s.io/zentra-traefik created
+clusterrolebinding.rbac.authorization.k8s.io/zentra-traefik created
+role.rbac.authorization.k8s.io/zentra-traefik created
+rolebinding.rbac.authorization.k8s.io/zentra-traefik created
+ingressclass.networking.k8s.io/zentra-traefik created
+deployment.apps/zentra-traefik created
+service/zentra-traefik created
+namespace/zentra unchanged
+service/zentra created
+deployment.apps/zentra created
+horizontalpodautoscaler.autoscaling/zentra created
+ingress.networking.k8s.io/zentra created
+Waiting for deployment "zentra-traefik" rollout to finish: 0 of 1 updated replicas are available...
+deployment "zentra-traefik" successfully rolled out
+deployment "metrics-server" successfully rolled out
+Waiting for deployment "zentra" rollout to finish: 0 of 2 updated replicas are available...
+Waiting for deployment "zentra" rollout to finish: 1 of 2 updated replicas are available...
+deployment "zentra" successfully rolled out
+apiservice.apiregistration.k8s.io/v1beta1.metrics.k8s.io condition met
+Despliegue terminado. Abrir http://localhost:8080.

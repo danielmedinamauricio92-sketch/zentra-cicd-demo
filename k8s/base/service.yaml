@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: zentra
+spec:
+  type: ClusterIP
+  selector:
+    app: zentra
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

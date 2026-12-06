@@ -14,10 +14,10 @@ La idea es tomar esta aplicación y automatizar sus pruebas, la construcción de
 | Publicación de la imagen en GHCR | Imagen pública, descargada sin credenciales y probada localmente. |
 | Cluster local con kind | Dos nodos en estado Ready y prueba de DNS aprobada. |
 | Terraform | Cluster creado con un módulo y variables; segundo plan sin cambios. |
-| Kubernetes: Deployment, Service, Ingress y HPA | Pendiente. |
+| Kubernetes: Deployment, Service, Ingress y HPA | Demo desplegada; acceso por Ingress y escalado de 2 a 4 réplicas y vuelta a 2 comprobados. |
 | SAST y DAST | Pendiente. |
 | Prometheus y Grafana | Pendiente. |
-| FinOps: límites, escalado y apagado de recursos | Pendiente. |
+| FinOps: límites, escalado y apagado de recursos | Requests, límites y HPA configurados. Apagado automático pendiente. |
 | Informe final en PDF o Google Docs | Pendiente. |
 
 ## Ejecutar la demo en tu máquina
@@ -145,7 +145,7 @@ Los valores por defecto permiten levantar el entorno sin archivos adicionales. P
 | `service_cidr` | `10.96.0.0/16` | Red interna de los Services. |
 | `node_image` | Kubernetes `1.36.4`, con digest fijado | Imagen de los nodos. |
 
-Las redes no pueden superponerse y los dos puertos deben ser distintos. La API y los puertos publicados escuchan solo en `127.0.0.1`. Los puertos 8080 y 8443 se conectan con los NodePorts 30080 y 30443; el Ingress todavía está pendiente.
+Las redes no pueden superponerse y los dos puertos deben ser distintos. La API y los puertos publicados escuchan solo en `127.0.0.1`. El puerto 8080 se conecta con el NodePort 30080 del Ingress. El 8443 queda reservado; HTTPS todavía no está configurado.
 
 El provider recrea el cluster cuando cambia su configuración. Si cambiás workers, imagen, redes o puertos, revisá el plan: el reemplazo elimina lo que haya dentro del cluster.
 
@@ -176,7 +176,7 @@ kubectl --kubeconfig .local/kubeconfig --context kind-zentra-local logs job/comp
 kubectl --kubeconfig .local/kubeconfig --context kind-zentra-local delete job comprobar-dns
 ```
 
-El Job debe resolver `kubernetes.default.svc.cluster.local`. Esta comprobación pasó también sobre el cluster creado con Terraform; el Job se eliminó después de guardar el resultado. Zentra todavía no está desplegada en Kubernetes.
+El Job debe resolver `kubernetes.default.svc.cluster.local`. Esta comprobación pasó también sobre el cluster creado con Terraform; el Job se eliminó después de guardar el resultado.
 
 ### Evidencias de Terraform
 
@@ -204,6 +204,81 @@ Cuando no lo uses, podés liberar los recursos con:
 ```
 
 Revisá lo que propone Terraform antes de confirmar. Esto elimina los nodos y lo que se haya desplegado dentro del cluster. Conservá el estado local mientras el entorno exista, para que Terraform pueda administrarlo.
+
+## Desplegar Zentra en Kubernetes
+
+Con el cluster creado, ejecutá desde PowerShell:
+
+```powershell
+./scripts/desplegar-local.ps1
+```
+
+El script instala Traefik y metrics-server, aplica los manifiestos de [k8s/base](k8s/base) y espera a que los Deployments estén disponibles. Usa `.local/kubeconfig` y el contexto `kind-zentra-local`. Si elegiste otro nombre de cluster, pasá `-Context kind-<nombre>`.
+
+Abrí [localhost:8080](http://localhost:8080), o el puerto HTTP que hayas configurado en Terraform. Este acceso es HTTP local. La demo usa la imagen pública de GHCR fijada al digest registrado en [image.json](evidence/registry/image.json).
+
+```mermaid
+flowchart LR
+    Navegador["localhost:8080"] --> Puerto["NodePort 30080"]
+    Puerto --> Traefik
+    Traefik --> Servicio["Service zentra"]
+    Servicio --> Pods["Pods de Zentra"]
+```
+
+| Archivo | Qué configura |
+| --- | --- |
+| [deployment.yaml](k8s/base/deployment.yaml) | Crea y mantiene los Pods. Incluye probes de arranque, disponibilidad y salud. |
+| [service.yaml](k8s/base/service.yaml) | Expone los Pods dentro del cluster por el puerto 80. |
+| [ingress.yaml](k8s/base/ingress.yaml) | Envía las rutas de la web al Service a través de Traefik. |
+| [hpa.yaml](k8s/base/hpa.yaml) | Ajusta entre 2 y 4 réplicas según el uso de CPU. |
+
+Cada pod solicita `100m` de CPU y `128Mi` de memoria, con límites de `500m` y `256Mi`. La aplicación ejecuta con UID 1000, sin permisos de root ni token de la API de Kubernetes. El sistema de archivos es de solo lectura, con volúmenes temporales para la caché y `/tmp`.
+
+Traefik usa la versión 3.8.0. metrics-server usa los [manifiestos oficiales de la versión 0.9.1](https://github.com/kubernetes-sigs/metrics-server/releases/tag/v0.9.1), incluidos en el repo. Las imágenes de ambos componentes también están fijadas por digest.
+
+El parche local de metrics-server agrega `--kubelet-insecure-tls` porque kind usa certificados autofirmados en sus kubelets. Este ajuste corresponde al laboratorio local; para otro entorno hay que configurar la CA de esos certificados. metrics-server proporciona las métricas del HPA; Prometheus y Grafana siguen pendientes.
+
+### Comprobar el despliegue
+
+```powershell
+kubectl --kubeconfig .local/kubeconfig --context kind-zentra-local get deployments,pods,services,ingresses,hpa -n zentra
+kubectl --kubeconfig .local/kubeconfig --context kind-zentra-local top pods -n zentra
+kubectl --kubeconfig .local/kubeconfig --context kind-zentra-local logs -n zentra deployment/zentra
+```
+
+Al inicio deben quedar dos pods disponibles. El HPA puede mostrar CPU desconocida durante los primeros muestreos. En kind, el campo ADDRESS del Ingress puede quedar vacío: el acceso se hace por el NodePort publicado en localhost.
+
+### Probar el HPA con carga local
+
+El objetivo del HPA es un uso promedio de CPU del 60 % respecto de los `100m` solicitados por cada pod. Durante una carga puede mostrar más de 100 %: con estos requests, 300 % representa 300m de CPU.
+
+Desde una terminal:
+
+```sh
+node scripts/probar-escalado.mjs 120 32
+```
+
+El script verifica que responda el catálogo de Zentra y genera pedidos durante 120 segundos, con 32 conexiones concurrentes. Está limitado a direcciones HTTP de localhost. Si cambiaste el puerto, configurá `ZENTRA_LOAD_URL` con la dirección local correspondiente.
+
+En otra terminal podés observar el cambio:
+
+```powershell
+kubectl --kubeconfig .local/kubeconfig --context kind-zentra-local get hpa -n zentra --watch
+```
+
+El HPA puede aumentar hasta cuatro réplicas. Al retirar la carga espera una ventana de estabilización de 60 segundos antes de reducirlas y elimina como máximo una réplica cada 30 segundos. El Deployment omite `spec.replicas` para que reaplicar los manifiestos no sobrescriba el valor elegido por el HPA.
+
+La prueba local del 5 de diciembre de 2026 registró 36.763 respuestas HTTP 200 y cero pedidos fallidos. El HPA pasó de 2 a 4 réplicas y, al retirar la carga, bajó a 3 y luego a 2. El seguimiento completo está en [escalado.txt](evidence/deployment/escalado.txt), y el resultado de la carga en [carga.txt](evidence/deployment/carga.txt).
+
+También quedaron guardados el [log del despliegue](evidence/deployment/despliegue.txt), las [rutas comprobadas por Ingress](evidence/deployment/validacion-http.txt) y el [estado inicial de los recursos](evidence/deployment/estado-inicial.txt).
+
+El 6 de diciembre se volvió a comprobar el entorno: dos pods disponibles, sin reinicios, métricas de CPU disponibles y respuesta HTTP 200 por el Ingress. El [estado final](evidence/deployment/estado-final.txt) y el [detalle del HPA](evidence/deployment/hpa-detalle.txt) incluyen esa comprobación. El detalle conserva los eventos históricos, incluidas las advertencias iniciales de métricas y dos errores transitorios de autorización; al consultarlo, el HPA mostraba `AbleToScale=True` y `ScalingActive=True`.
+
+En el navegador también se comprobó el filtro Puma a través de `localhost:8080`:
+
+![Catálogo filtrado por Puma, servido por el Ingress de Kubernetes](evidence/deployment/zentra-ingress.jpg)
+
+El despliegue de esta etapa se ejecuta con el script local. Conectar la creación del cluster y el despliegue al pipeline de GitHub Actions sigue pendiente.
 
 ## Capturas de las validaciones
 
@@ -247,7 +322,7 @@ El paquete aparece como público y muestra las etiquetas de los commits publicad
 
 La consulta `npm audit --omit=dev` dio cero vulnerabilidades conocidas en las dependencias de producción el 5 de diciembre de 2026. La instalación completa sí reportó avisos en las dependencias de desarrollo, que todavía hay que revisar. Tampoco se hicieron aún los análisis SAST, DAST ni el análisis de la imagen base.
 
-Falta desplegar Zentra con los manifiestos de Kubernetes, conectar Prometheus y Grafana, y configurar las medidas de FinOps. Cuando estén probados, este README incluirá los comandos para levantar el entorno de pruebas, validar el despliegue, consultar las métricas y apagar los recursos.
+Falta integrar Terraform y el despliegue al pipeline, realizar SAST y DAST, conectar Prometheus y Grafana, y completar las medidas de FinOps.
 
 ## Entrega final
 

@@ -1,0 +1,14 @@
+{"target":"http://127.0.0.1:8080/","durationSeconds":120,"concurrency":32}
+{"elapsedSeconds":10,"successful":4449,"failed":0}
+{"elapsedSeconds":20,"successful":9128,"failed":0}
+{"elapsedSeconds":30,"successful":12001,"failed":0}
+{"elapsedSeconds":40,"successful":12282,"failed":0}
+{"elapsedSeconds":50,"successful":15925,"failed":0}
+{"elapsedSeconds":60,"successful":21307,"failed":0}
+{"elapsedSeconds":70,"successful":24690,"failed":0}
+{"elapsedSeconds":80,"successful":24886,"failed":0}
+{"elapsedSeconds":90,"successful":29005,"failed":0}
+{"elapsedSeconds":100,"successful":34329,"failed":0}
+{"elapsedSeconds":110,"successful":36471,"failed":0}
+{"elapsedSeconds":120,"successful":36731,"failed":0}
+{"completed":true,"successful":36763,"failed":0,"elapsedSeconds":121}

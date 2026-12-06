@@ -1,0 +1,16 @@
+Comprobación del 6 de diciembre de 2026, después de la prueba de escalado del día anterior.
+NAME                     READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES                                                                                                                           SELECTOR
+deployment.apps/zentra   2/2     2            2           16h   zentra       ghcr.io/danielmedinamauricio92-sketch/zentra-cicd-demo@sha256:d69f630d0b12277f61e7d1a9fc015ed934d736252971499ee5f77fabcc815377   app=zentra
+
+NAME                          READY   STATUS    RESTARTS   AGE   IP           NODE                  NOMINATED NODE   READINESS GATES
+pod/zentra-759d77959d-gld9n   1/1     Running   0          16h   10.244.1.5   zentra-local-worker   <none>           <none>
+pod/zentra-759d77959d-gtg7v   1/1     Running   0          15h   10.244.1.8   zentra-local-worker   <none>           <none>
+
+NAME             TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)   AGE   SELECTOR
+service/zentra   ClusterIP   10.96.83.237   <none>        80/TCP    16h   app=zentra
+
+NAME                               CLASS            HOSTS   ADDRESS   PORTS   AGE
+ingress.networking.k8s.io/zentra   zentra-traefik   *                 80      16h
+
+NAME                                         REFERENCE           TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/zentra   Deployment/zentra   cpu: 1%/60%   2         4         2          16h

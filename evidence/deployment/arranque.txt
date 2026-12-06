@@ -1,0 +1,6 @@
+Found 2 pods, using pod/zentra-759d77959d-gld9n
+▲ Next.js 16.4.5
+- Local:         http://localhost:3000
+- Network:       http://0.0.0.0:3000
+✓ Ready in 0ms
+✓ Running next.config took 1.0ms

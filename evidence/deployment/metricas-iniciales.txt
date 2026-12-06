@@ -1,0 +1,2 @@
+NAME                      CPU(cores)   MEMORY(bytes)   
+zentra-759d77959d-gld9n   53m          33Mi            

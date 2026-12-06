@@ -1,0 +1,15 @@
+NAME                     READY   UP-TO-DATE   AVAILABLE   AGE     CONTAINERS   IMAGES                                                                                                                           SELECTOR
+deployment.apps/zentra   2/2     2            2           2m39s   zentra       ghcr.io/danielmedinamauricio92-sketch/zentra-cicd-demo@sha256:d69f630d0b12277f61e7d1a9fc015ed934d736252971499ee5f77fabcc815377   app=zentra
+
+NAME                          READY   STATUS    RESTARTS   AGE     IP           NODE                  NOMINATED NODE   READINESS GATES
+pod/zentra-759d77959d-gld9n   1/1     Running   0          2m39s   10.244.1.5   zentra-local-worker   <none>           <none>
+pod/zentra-759d77959d-pmgtd   1/1     Running   0          2m24s   10.244.1.6   zentra-local-worker   <none>           <none>
+
+NAME             TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)   AGE     SELECTOR
+service/zentra   ClusterIP   10.96.83.237   <none>        80/TCP    2m39s   app=zentra
+
+NAME                               CLASS            HOSTS   ADDRESS   PORTS   AGE
+ingress.networking.k8s.io/zentra   zentra-traefik   *                 80      2m39s
+
+NAME                                         REFERENCE           TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/zentra   Deployment/zentra   cpu: <unknown>/60%   2         4         2          2m39s

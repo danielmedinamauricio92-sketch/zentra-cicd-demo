@@ -1,0 +1,181 @@
+Seguimiento del HPA durante la carga y la recuperación
+Tiempo transcurrido: 0s
+NAME                                         REFERENCE           TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/zentra   Deployment/zentra   cpu: 7%/60%   2         4         2          3m8s
+
+NAME                     READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/zentra   2/2     2            2           3m8s
+Tiempo transcurrido: 10s
+NAME                                         REFERENCE           TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/zentra   Deployment/zentra   cpu: 1%/60%   2         4         2          3m18s
+
+NAME                     READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/zentra   2/2     2            2           3m18s
+Tiempo transcurrido: 20s
+NAME                                         REFERENCE           TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/zentra   Deployment/zentra   cpu: 1%/60%   2         4         2          3m28s
+
+NAME                     READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/zentra   2/2     2            2           3m28s
+Tiempo transcurrido: 31s
+NAME                                         REFERENCE           TARGETS         MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/zentra   Deployment/zentra   cpu: 343%/60%   2         4         2          3m40s
+
+NAME                     READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/zentra   2/4     4            2           3m40s
+Tiempo transcurrido: 42s
+NAME                                         REFERENCE           TARGETS         MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/zentra   Deployment/zentra   cpu: 456%/60%   2         4         4          3m50s
+
+NAME                     READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/zentra   4/4     4            4           3m50s
+Tiempo transcurrido: 53s
+NAME                                         REFERENCE           TARGETS         MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/zentra   Deployment/zentra   cpu: 456%/60%   2         4         4          4m
+
+NAME                     READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/zentra   4/4     4            4           4m
+Tiempo transcurrido: 63s
+NAME                                         REFERENCE           TARGETS         MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/zentra   Deployment/zentra   cpu: 388%/60%   2         4         4          4m10s
+
+NAME                     READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/zentra   4/4     4            4           4m10s
+Tiempo transcurrido: 73s
+NAME                                         REFERENCE           TARGETS         MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/zentra   Deployment/zentra   cpu: 356%/60%   2         4         4          4m22s
+
+NAME                     READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/zentra   4/4     4            4           4m22s
+Tiempo transcurrido: 85s
+NAME                                         REFERENCE           TARGETS         MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/zentra   Deployment/zentra   cpu: 223%/60%   2         4         4          4m32s
+
+NAME                     READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/zentra   4/4     4            4           4m32s
+Tiempo transcurrido: 95s
+NAME                                         REFERENCE           TARGETS         MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/zentra   Deployment/zentra   cpu: 223%/60%   2         4         4          4m43s
+
+NAME                     READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/zentra   4/4     4            4           4m43s
+Tiempo transcurrido: 105s
+NAME                                         REFERENCE           TARGETS         MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/zentra   Deployment/zentra   cpu: 292%/60%   2         4         4          4m54s
+
+NAME                     READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/zentra   4/4     4            4           4m54s
+Tiempo transcurrido: 117s
+NAME                                         REFERENCE           TARGETS         MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/zentra   Deployment/zentra   cpu: 305%/60%   2         4         4          5m6s
+
+NAME                     READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/zentra   4/4     4            4           5m6s
+Tiempo transcurrido: 128s
+NAME                                         REFERENCE           TARGETS         MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/zentra   Deployment/zentra   cpu: 305%/60%   2         4         4          5m16s
+
+NAME                     READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/zentra   4/4     4            4           5m16s
+Tiempo transcurrido: 138s
+NAME                                         REFERENCE           TARGETS         MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/zentra   Deployment/zentra   cpu: 194%/60%   2         4         4          5m26s
+
+NAME                     READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/zentra   4/4     4            4           5m26s
+Tiempo transcurrido: 149s
+NAME                                         REFERENCE           TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/zentra   Deployment/zentra   cpu: 21%/60%   2         4         4          5m36s
+
+NAME                     READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/zentra   4/4     4            4           5m36s
+Tiempo transcurrido: 159s
+NAME                                         REFERENCE           TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/zentra   Deployment/zentra   cpu: 21%/60%   2         4         4          5m46s
+
+NAME                     READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/zentra   4/4     4            4           5m46s
+Tiempo transcurrido: 169s
+NAME                                         REFERENCE           TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/zentra   Deployment/zentra   cpu: 1%/60%   2         4         4          5m56s
+
+NAME                     READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/zentra   4/4     4            4           5m56s
+Tiempo transcurrido: 179s
+NAME                                         REFERENCE           TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/zentra   Deployment/zentra   cpu: 1%/60%   2         4         4          6m6s
+
+NAME                     READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/zentra   4/4     4            4           6m6s
+Tiempo transcurrido: 189s
+NAME                                         REFERENCE           TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/zentra   Deployment/zentra   cpu: 1%/60%   2         4         4          6m16s
+
+NAME                     READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/zentra   4/4     4            4           6m16s
+Tiempo transcurrido: 199s
+NAME                                         REFERENCE           TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/zentra   Deployment/zentra   cpu: 3%/60%   2         4         4          6m27s
+
+NAME                     READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/zentra   3/3     3            3           6m27s
+Tiempo transcurrido: 209s
+NAME                                         REFERENCE           TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/zentra   Deployment/zentra   cpu: 2%/60%   2         4         3          6m37s
+
+NAME                     READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/zentra   3/3     3            3           6m37s
+Tiempo transcurrido: 219s
+NAME                                         REFERENCE           TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/zentra   Deployment/zentra   cpu: 2%/60%   2         4         3          6m47s
+
+NAME                     READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/zentra   3/3     3            3           6m47s
+Tiempo transcurrido: 229s
+NAME                                         REFERENCE           TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/zentra   Deployment/zentra   cpu: 8%/60%   2         4         3          6m57s
+
+NAME                     READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/zentra   2/2     2            2           6m57s
+Tiempo transcurrido: 240s
+NAME                                         REFERENCE           TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/zentra   Deployment/zentra   cpu: 6%/60%   2         4         2          7m7s
+
+NAME                     READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/zentra   2/2     2            2           7m7s
+Tiempo transcurrido: 250s
+NAME                                         REFERENCE           TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/zentra   Deployment/zentra   cpu: 6%/60%   2         4         2          7m17s
+
+NAME                     READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/zentra   2/2     2            2           7m17s
+Tiempo transcurrido: 260s
+NAME                                         REFERENCE           TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/zentra   Deployment/zentra   cpu: 1%/60%   2         4         2          7m27s
+
+NAME                     READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/zentra   2/2     2            2           7m27s
+Tiempo transcurrido: 270s
+NAME                                         REFERENCE           TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/zentra   Deployment/zentra   cpu: 1%/60%   2         4         2          7m37s
+
+NAME                     READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/zentra   2/2     2            2           7m37s
+Tiempo transcurrido: 280s
+NAME                                         REFERENCE           TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/zentra   Deployment/zentra   cpu: 1%/60%   2         4         2          7m47s
+
+NAME                     READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/zentra   2/2     2            2           7m47s
+Tiempo transcurrido: 290s
+NAME                                         REFERENCE           TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/zentra   Deployment/zentra   cpu: 1%/60%   2         4         2          7m57s
+
+NAME                     READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/zentra   2/2     2            2           7m57s
+Tiempo transcurrido: 300s
+NAME                                         REFERENCE           TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/zentra   Deployment/zentra   cpu: 1%/60%   2         4         2          8m8s
+
+NAME                     READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/zentra   2/2     2            2           8m8s
