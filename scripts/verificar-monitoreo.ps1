@@ -66,7 +66,7 @@ $result = [ordered]@{
 if ($EvidenceDirectory) {
     New-Item -ItemType Directory -Force -Path $EvidenceDirectory | Out-Null
     $result | ConvertTo-Json -Depth 12 | Set-Content -LiteralPath (Join-Path $EvidenceDirectory 'metricas.json') -Encoding utf8
-    Invoke-ProjectKubectl -n monitoring get deployments,pods,services -o wide |
+    Invoke-ProjectKubectl -n monitoring get 'deployments,pods,services' -o wide |
         Set-Content -LiteralPath (Join-Path $EvidenceDirectory 'recursos.txt') -Encoding utf8
 }
 Write-Output 'Tres fuentes de métricas UP; tráfico y latencia registrados; réplicas y HPA presentes; Grafana saludable.'
