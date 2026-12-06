@@ -16,7 +16,7 @@ La idea es tomar esta aplicación y automatizar sus pruebas, la construcción de
 | Terraform | Cluster creado con un módulo y variables; segundo plan sin cambios. |
 | Kubernetes: Deployment, Service, Ingress y HPA | Demo desplegada; acceso por Ingress y escalado de 2 a 4 réplicas y vuelta a 2 comprobados. |
 | Provisionamiento y despliegue en CI | Terraform, despliegue, comprobaciones y limpieza automática validados en GitHub Actions. |
-| SAST y DAST | Pendiente. |
+| SAST y DAST | Configuración incorporada; validación en curso. |
 | Prometheus y Grafana | Pendiente. |
 | FinOps: límites, escalado y apagado de recursos | Requests, límites, HPA y limpieza automática del cluster de CI. El entorno local se elimina a demanda. |
 | Informe final en PDF o Google Docs | Pendiente. |
@@ -302,7 +302,30 @@ El detalle del tercer trabajo muestra también la creación y la eliminación de
 
 ![Pasos de provisionamiento, despliegue, comprobación y limpieza aprobados](evidence/pipeline/despliegue-y-limpieza.jpg)
 
-Este pipeline entrega y comprueba la aplicación en un entorno temporal de pruebas. Los análisis SAST y DAST se incorporarán en una etapa posterior.
+Este pipeline entrega y comprueba la aplicación en un entorno temporal de pruebas. La siguiente sección describe los controles de seguridad incorporados después de esa ejecución.
+
+## Análisis de seguridad
+
+Antes de publicar una imagen, el trabajo `sast` revisa el código con Semgrep 1.188.0 y las dependencias con `npm audit`. Corre en pushes y pull requests. Semgrep usa el conjunto `p/owasp-top-ten` del registro oficial sobre `src`, `next.config.ts` y `scripts`. Cualquier hallazgo o error del análisis bloquea la publicación. No usa una cuenta ni un token de Semgrep. El conjunto de reglas se descarga en cada ejecución y puede recibir actualizaciones.
+
+`npm audit` incluye las dependencias de desarrollo. El 6 de diciembre corregí ocho avisos, uno crítico, actualizando dependencias compatibles en el lockfile. La auditoría posterior informó cero vulnerabilidades conocidas.
+
+Después de desplegar en Kubernetes, OWASP ZAP 2.17.1 recorre `http://127.0.0.1:8080` y realiza un análisis pasivo con `zap-baseline.py`. No es un pentest ni un escaneo activo completo. Ambas imágenes de análisis están fijadas por digest en el workflow.
+
+DAST bloquea la ejecución si encuentra riesgo alto, errores del escáner o alguna de las alertas marcadas `FAIL` en [security/zap-rules.tsv](security/zap-rules.tsv). Entre ellas están la falta de CSP, de protección contra frames y de `nosniff`. El código 2 de ZAP indica advertencias: se acepta después de comprobar el informe con [scripts/revisar-dast.mjs](scripts/revisar-dast.mjs). No se usa `continue-on-error` ni se ignoran reglas. La limpieza del cluster corre aunque falle el análisis.
+
+La aplicación envía CSP, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, Referrer-Policy y Permissions-Policy. La CSP conserva `unsafe-inline` para los scripts de hidratación de Next.js y los estilos del visor 3D. Es una limitación de esta demo estática; no debe confundirse con una política estricta basada en nonces. El entorno de prueba usa HTTP local y no demuestra una configuración TLS de producción.
+
+Los informes JSON y SARIF de SAST quedan en `sast-evidence-<run_id>-<intento>`. El HTML, JSON, log y código de salida de ZAP quedan en la carpeta `dast` del artifact de despliegue. Se conservan 30 días. Descargá el artifact y abrí `zap.html` para revisar cada alerta y las URLs afectadas.
+
+Para repetir la revisión de dependencias:
+
+```sh
+npm ci --ignore-scripts
+npm audit
+```
+
+Para repetir los dos analizadores con el mismo entorno, ejecutá el workflow `Zentra CI` desde Actions en `main`. El trabajo de despliegue crea su propio cluster temporal, analiza la aplicación y lo elimina. El detalle de los comandos y las versiones está en [.github/workflows/ci.yml](.github/workflows/ci.yml).
 
 ## Capturas de las validaciones
 
@@ -344,9 +367,9 @@ El paquete aparece como público y muestra las etiquetas de los commits publicad
 
 ## Seguridad y tareas pendientes
 
-La consulta `npm audit --omit=dev` dio cero vulnerabilidades conocidas en las dependencias de producción el 5 de diciembre de 2026. La instalación completa sí reportó avisos en las dependencias de desarrollo, que todavía hay que revisar. Tampoco se hicieron aún los análisis SAST, DAST ni el análisis de la imagen base.
+La auditoría completa de npm dio cero vulnerabilidades conocidas el 6 de diciembre de 2026. SAST y DAST están en validación. Todavía no se hizo un análisis de vulnerabilidades de la imagen base.
 
-Falta realizar SAST y DAST, conectar Prometheus y Grafana, revisar las medidas de FinOps y preparar el informe final.
+Falta terminar la validación de SAST y DAST, conectar Prometheus y Grafana, revisar las medidas de FinOps y preparar el informe final.
 
 ## Entrega final
 

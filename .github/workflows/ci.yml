@@ -64,9 +64,47 @@ jobs:
           retention-days: 30
           if-no-files-found: warn
 
+  sast:
+    name: Revisar código y dependencias
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Preparar Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Revisar las dependencias instaladas
+        run: |
+          mkdir -p "$RUNNER_TEMP/zentra-security"
+          npm ci --ignore-scripts
+          npm audit --json > "$RUNNER_TEMP/zentra-security/npm-audit.json"
+      - name: Analizar el código con Semgrep
+        if: ${{ !cancelled() }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/zentra-security"
+          docker run --rm --mount "type=bind,src=$GITHUB_WORKSPACE,dst=/src,readonly" \
+            --mount "type=bind,src=$RUNNER_TEMP/zentra-security,dst=/reports" \
+            semgrep/semgrep:1.188.0@sha256:6b9720fe4840fd9469f9189ce61a8cfa5ff6200c786e7ef5a822c3ec58f880c8 \
+            semgrep scan --oss-only --jobs 2 --config p/owasp-top-ten --metrics=off --disable-version-check \
+            --strict --error --disable-nosem --json --output /reports/semgrep.json \
+            --sarif-output /reports/semgrep.sarif src next.config.ts scripts
+      - name: Guardar los informes de seguridad
+        if: ${{ always() }}
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: sast-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/zentra-security/
+          retention-days: 30
+          if-no-files-found: warn
+
   publish-image:
     name: Publish and verify GHCR image
-    needs: test-and-build
+    needs: [test-and-build, sast]
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -242,6 +280,23 @@ jobs:
         run: |
           ./scripts/verificar-despliegue.ps1 -Context $env:KUBE_CONTEXT -ExpectedImage $env:DEPLOY_IMAGE 2>&1 |
             Tee-Object -FilePath "$env:RUNNER_TEMP/zentra-deployment/verificacion.log"
+
+      - name: Analizar el despliegue con OWASP ZAP
+        run: |
+          mkdir -p "$RUNNER_TEMP/zentra-deployment/dast"
+          chmod 777 "$RUNNER_TEMP/zentra-deployment/dast"
+          scan_status=0
+          docker run --rm --network host \
+            --mount "type=bind,src=$RUNNER_TEMP/zentra-deployment/dast,dst=/zap/wrk" \
+            --mount "type=bind,src=$GITHUB_WORKSPACE/security/zap-rules.tsv,dst=/zap/rules.tsv,readonly" \
+            ghcr.io/zaproxy/zaproxy:2.17.1@sha256:d0fa70b1d435b883ed66ab97f8b50a5406dc75e9fbaeef80a8884293c8f9437c \
+            zap-baseline.py -t http://127.0.0.1:8080 -c /zap/rules.tsv \
+            -m 1 -T 5 -r zap.html -J zap.json > "$RUNNER_TEMP/zentra-deployment/dast/zap.log" 2>&1 || scan_status=$?
+          cat "$RUNNER_TEMP/zentra-deployment/dast/zap.log"
+          printf '%s\n' "$scan_status" > "$RUNNER_TEMP/zentra-deployment/dast/exit-code.txt"
+          # 2 indica advertencias, no fallo del escáner. No se ocultan del informe.
+          [[ "$scan_status" == 0 || "$scan_status" == 2 ]]
+          node scripts/revisar-dast.mjs "$RUNNER_TEMP/zentra-deployment/dast/zap.json"
 
       - name: Guardar el estado y los logs de la aplicación
         if: ${{ always() }}

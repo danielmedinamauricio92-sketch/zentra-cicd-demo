@@ -1,0 +1,6 @@
+# Alertas que bloquean la entrega. El resto queda visible como WARN en el informe.
+10020	FAIL	Falta protección contra inclusión en frames
+10021	FAIL	Falta X-Content-Type-Options
+10023	FAIL	Errores de depuración expuestos
+10038	FAIL	Falta Content-Security-Policy
+90022	FAIL	Errores de la aplicación expuestos
