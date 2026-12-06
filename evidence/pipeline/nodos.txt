@@ -1,0 +1,3 @@
+NAME                                  STATUS   ROLES           AGE   VERSION   INTERNAL-IP   EXTERNAL-IP   OS-IMAGE                       KERNEL-VERSION           CONTAINER-RUNTIME
+zentra-ci-47643921583-control-plane   Ready    control-plane   72s   v1.36.4   172.18.0.2    <none>        Debian GNU/Linux 13 (trixie)   7.0.0-1018-aws (amd64)   containerd://2.3.4
+zentra-ci-47643921583-worker          Ready    <none>          62s   v1.36.4   172.18.0.3    <none>        Debian GNU/Linux 13 (trixie)   7.0.0-1018-aws (amd64)   containerd://2.3.4

@@ -1,0 +1,11 @@
+deployment "zentra" successfully rolled out
+horizontalpodautoscaler.autoscaling/zentra condition met
+/ HTTP 200
+/vista-3d HTTP 200
+/zapatillas/z0 HTTP 200
+/demos/zentra/z0-photo.webp HTTP 200
+/demos/models/shoe.glb HTTP 200
+Imagen verificada: ghcr.io/danielmedinamauricio92-sketch/zentra-cicd-demo@sha256:b4be8fad97910c803017c92654f8621e968f4b8e42d323ce3400ef95b9c41b88
+Pods Ready: 2
+HPA con métricas disponibles. Mínimo: 2, máximo: 4.
+UID de ejecución: 1000

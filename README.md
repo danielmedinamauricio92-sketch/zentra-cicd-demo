@@ -15,9 +15,10 @@ La idea es tomar esta aplicación y automatizar sus pruebas, la construcción de
 | Cluster local con kind | Dos nodos en estado Ready y prueba de DNS aprobada. |
 | Terraform | Cluster creado con un módulo y variables; segundo plan sin cambios. |
 | Kubernetes: Deployment, Service, Ingress y HPA | Demo desplegada; acceso por Ingress y escalado de 2 a 4 réplicas y vuelta a 2 comprobados. |
+| Provisionamiento y despliegue en CI | Terraform, despliegue, comprobaciones y limpieza automática validados en GitHub Actions. |
 | SAST y DAST | Pendiente. |
 | Prometheus y Grafana | Pendiente. |
-| FinOps: límites, escalado y apagado de recursos | Requests, límites y HPA configurados. Apagado automático pendiente. |
+| FinOps: límites, escalado y apagado de recursos | Requests, límites, HPA y limpieza automática del cluster de CI. El entorno local se elimina a demanda. |
 | Informe final en PDF o Google Docs | Pendiente. |
 
 ## Ejecutar la demo en tu máquina
@@ -79,7 +80,7 @@ El archivo [ci.yml](.github/workflows/ci.yml) define tres trabajos:
 
 1. **Tests and production build:** instala las dependencias con `npm ci`, corre las pruebas y compila. Se ejecuta en cada push y pull request.
 2. **Publish and verify GHCR image:** si el primero pasa y la rama es `main`, construye la imagen y la publica en GHCR. Después la descarga, levanta un contenedor temporal y comprueba las rutas y el usuario. Al terminar elimina ese contenedor.
-3. **Crear, desplegar y comprobar Kubernetes:** recibe el digest del trabajo anterior, crea un cluster de prueba con Terraform, despliega esa imagen y comprueba el Ingress, las réplicas, las métricas del HPA y el usuario de ejecución. Por último elimina el cluster. La primera ejecución integrada todavía está pendiente de validación.
+3. **Crear, desplegar y comprobar Kubernetes:** recibe el digest del trabajo anterior, crea un cluster de prueba con Terraform, despliega esa imagen y comprueba el Ingress, las réplicas, las métricas del HPA y el usuario de ejecución. Por último elimina el cluster. La [ejecución integrada del 6 de diciembre de 2026](https://github.com/danielmedinamauricio92-sketch/zentra-cicd-demo/actions/runs/47643921583) pasó los tres trabajos.
 
 También se puede iniciar desde [Actions > Zentra CI](https://github.com/danielmedinamauricio92-sketch/zentra-cicd-demo/actions/workflows/ci.yml), con **Run workflow**. La publicación solo se habilita para `main`, tanto en pushes como en ejecuciones manuales. Las demás ramas y las pull requests no publican imágenes.
 
@@ -190,7 +191,7 @@ Las comprobaciones del 5 de diciembre de 2026 quedaron guardadas en [evidence/te
 - [Entradas inválidas](evidence/terraform/restricciones.txt): rechazo de workers inválidos, puertos repetidos y redes superpuestas, sin aplicar esos planes.
 - [Nodos](evidence/terraform/nodos.txt) y [DNS](evidence/terraform/dns.txt): cluster disponible y resolución de nombres funcionando.
 
-El workflow [Validar Terraform](.github/workflows/terraform.yml) revisa el formato y la configuración cuando cambian los archivos de Terraform. Usa el lockfile y no configura el backend ni crea infraestructura. El provisionamiento está configurado en el tercer trabajo de Zentra CI, después de publicar la imagen; su primera ejecución integrada está pendiente de validación.
+El workflow [Validar Terraform](.github/workflows/terraform.yml) revisa el formato y la configuración cuando cambian los archivos de Terraform. Usa el lockfile y no configura el backend ni crea infraestructura. El provisionamiento se ejecuta en el tercer trabajo de Zentra CI, después de publicar la imagen, y quedó validado junto con el despliegue y la limpieza.
 
 La [primera ejecución en GitHub](https://github.com/danielmedinamauricio92-sketch/zentra-cicd-demo/actions/runs/47557439599) pasó todos los controles. Sus datos están en [ejecucion-github.json](evidence/terraform/ejecucion-github.json).
 
@@ -291,7 +292,17 @@ Los pasos de recolección y limpieza se ejecutan también si falla una comprobac
 
 El artifact `deployment-evidence-<run_id>-<intento>` guarda los logs de creación, despliegue, comprobación y limpieza durante 30 días. El estado, el plan binario y el kubeconfig quedan fuera del artifact. La salida completa de `terraform destroy` se guarda solo en una carpeta privada del runner, porque el provider puede mostrar credenciales al describir el recurso que elimina.
 
-La primera ejecución completa todavía está pendiente de validación. Los análisis SAST y DAST se incorporarán en una etapa posterior.
+La [ejecución validada](https://github.com/danielmedinamauricio92-sketch/zentra-cicd-demo/actions/runs/47643921583) creó el cluster `zentra-ci-47643921583`, desplegó la imagen recién publicada, encontró dos pods Ready, obtuvo métricas del HPA y recibió HTTP 200 en las cinco rutas comprobadas. `terraform destroy` eliminó el recurso y la comprobación final encontró cero nodos de ese cluster.
+
+Las evidencias están en [evidence/pipeline](evidence/pipeline): [plan](evidence/pipeline/terraform-plan.txt), [creación](evidence/pipeline/terraform-apply.txt), [despliegue](evidence/pipeline/despliegue.txt), [verificación](evidence/pipeline/verificacion.txt), [limpieza](evidence/pipeline/limpieza.txt) y [registro de la ejecución](evidence/pipeline/ejecucion.json).
+
+![Pruebas, publicación y despliegue automático aprobados en GitHub Actions](evidence/pipeline/ejecucion-completa.jpg)
+
+El detalle del tercer trabajo muestra también la creación y la eliminación del cluster:
+
+![Pasos de provisionamiento, despliegue, comprobación y limpieza aprobados](evidence/pipeline/despliegue-y-limpieza.jpg)
+
+Este pipeline entrega y comprueba la aplicación en un entorno temporal de pruebas. Los análisis SAST y DAST se incorporarán en una etapa posterior.
 
 ## Capturas de las validaciones
 
@@ -335,7 +346,7 @@ El paquete aparece como público y muestra las etiquetas de los commits publicad
 
 La consulta `npm audit --omit=dev` dio cero vulnerabilidades conocidas en las dependencias de producción el 5 de diciembre de 2026. La instalación completa sí reportó avisos en las dependencias de desarrollo, que todavía hay que revisar. Tampoco se hicieron aún los análisis SAST, DAST ni el análisis de la imagen base.
 
-Falta validar la primera ejecución integrada del despliegue, realizar SAST y DAST, conectar Prometheus y Grafana, y completar las medidas de FinOps.
+Falta realizar SAST y DAST, conectar Prometheus y Grafana, revisar las medidas de FinOps y preparar el informe final.
 
 ## Entrega final
 

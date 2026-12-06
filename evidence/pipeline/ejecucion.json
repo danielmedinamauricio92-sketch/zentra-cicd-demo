@@ -1,0 +1,201 @@
+{
+  "workflow": "Zentra CI",
+  "run_id": 47643921583,
+  "run_url": "https://github.com/danielmedinamauricio92-sketch/zentra-cicd-demo/actions/runs/47643921583",
+  "commit": "f4d9d14e6a668c088141086ba7ef6a10f9c61441",
+  "status": "completed",
+  "conclusion": "success",
+  "created_at": "2026-12-06T11:27:38Z",
+  "updated_at": "2026-12-06T11:32:12Z",
+  "jobs": [
+    {
+      "name": "Tests and production build",
+      "status": "completed",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Checkout source",
+          "conclusion": "success"
+        },
+        {
+          "name": "Set up Node.js 22",
+          "conclusion": "success"
+        },
+        {
+          "name": "Record execution environment",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install locked dependencies",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run application tests",
+          "conclusion": "success"
+        },
+        {
+          "name": "Build production application",
+          "conclusion": "success"
+        },
+        {
+          "name": "Upload execution logs",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Set up Node.js 22",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Checkout source",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "name": "Publish and verify GHCR image",
+      "status": "completed",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Checkout source",
+          "conclusion": "success"
+        },
+        {
+          "name": "Prepare image name and evidence directory",
+          "conclusion": "success"
+        },
+        {
+          "name": "Set up Docker Buildx",
+          "conclusion": "success"
+        },
+        {
+          "name": "Log in to GitHub Container Registry",
+          "conclusion": "success"
+        },
+        {
+          "name": "Build and push commit image",
+          "conclusion": "success"
+        },
+        {
+          "name": "Record published image",
+          "conclusion": "success"
+        },
+        {
+          "name": "Pull and smoke test published image",
+          "conclusion": "success"
+        },
+        {
+          "name": "Collect runtime logs and remove smoke container",
+          "conclusion": "success"
+        },
+        {
+          "name": "Upload registry verification evidence",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Build and push commit image",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Log in to GitHub Container Registry",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Set up Docker Buildx",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Checkout source",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "name": "Crear, desplegar y comprobar Kubernetes",
+      "status": "completed",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Descargar el código",
+          "conclusion": "success"
+        },
+        {
+          "name": "Preparar las carpetas y comprobar la referencia de imagen",
+          "conclusion": "success"
+        },
+        {
+          "name": "Preparar Terraform 1.17.3",
+          "conclusion": "success"
+        },
+        {
+          "name": "Preparar kubectl 1.36.4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Validar Terraform y revisar el plan",
+          "conclusion": "success"
+        },
+        {
+          "name": "Crear el cluster de prueba",
+          "conclusion": "success"
+        },
+        {
+          "name": "Desplegar la imagen publicada",
+          "conclusion": "success"
+        },
+        {
+          "name": "Comprobar Ingress, imagen, pods y HPA",
+          "conclusion": "success"
+        },
+        {
+          "name": "Guardar el estado y los logs de la aplicación",
+          "conclusion": "success"
+        },
+        {
+          "name": "Eliminar el cluster de prueba",
+          "conclusion": "success"
+        },
+        {
+          "name": "Subir las evidencias del despliegue y la limpieza",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Descargar el código",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 15985516116,
+      "name": "deployment-evidence-47643921583-1",
+      "expires_at": "2027-01-05T11:32:09Z"
+    }
+  ],
+  "source": "GitHub Actions REST API"
+}

@@ -1,0 +1,61 @@
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+
+Terraform will perform the following actions:
+
+  # module.cluster_local.kind_cluster.local will be created
+  + resource "kind_cluster" "local" {
+      + client_certificate     = (known after apply)
+      + client_key             = (known after apply)
+      + cluster_ca_certificate = (known after apply)
+      + completed              = (known after apply)
+      + context_name           = (known after apply)
+      + endpoint               = (known after apply)
+      + id                     = (known after apply)
+      + kubeconfig             = (known after apply)
+      + kubeconfig_path        = "/home/runner/work/zentra-cicd-demo/zentra-cicd-demo/.local/kubeconfig"
+      + name                   = "zentra-ci-47643921583"
+      + node_image             = "kindest/node:v1.36.4@sha256:099e049362a1526b2db71494e1947aae99bd16290d7c895f2b7ea312e3cbfaed"
+      + wait_for_ready         = true
+
+      + kind_config {
+          + api_version = "kind.x-k8s.io/v1alpha4"
+          + kind        = "Cluster"
+
+          + networking {
+              + api_server_address = "127.0.0.1"
+              + ip_family          = "ipv4"
+              + pod_subnet         = "10.244.0.0/16"
+              + service_subnet     = "10.96.0.0/16"
+            }
+
+          + node {
+              + role = "control-plane"
+
+              + extra_port_mappings {
+                  + container_port = 30080
+                  + host_port      = 8080
+                  + listen_address = "127.0.0.1"
+                  + protocol       = "TCP"
+                }
+              + extra_port_mappings {
+                  + container_port = 30443
+                  + host_port      = 8443
+                  + listen_address = "127.0.0.1"
+                  + protocol       = "TCP"
+                }
+            }
+          + node {
+              + role = "worker"
+            }
+        }
+    }
+
+Plan: 1 to add, 0 to change, 0 to destroy.
+
+Changes to Outputs:
+  + cluster_name    = "zentra-ci-47643921583"
+  + context_name    = (known after apply)
+  + kubeconfig_path = (sensitive value)
