@@ -3,6 +3,7 @@ kind: Kustomization
 namespace: zentra
 resources:
   - namespace.yaml
+  - quota.yaml
   - deployment.yaml
   - service.yaml
   - ingress.yaml

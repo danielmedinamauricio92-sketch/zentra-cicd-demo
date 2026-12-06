@@ -294,6 +294,13 @@ jobs:
             -EvidenceDirectory "$env:RUNNER_TEMP/zentra-deployment/monitoreo" 2>&1 |
             Tee-Object -FilePath "$env:RUNNER_TEMP/zentra-deployment/monitoreo-verificacion.log"
 
+      - name: Comprobar los presupuestos de recursos
+        shell: pwsh
+        run: |
+          ./scripts/verificar-finops.ps1 -Context $env:KUBE_CONTEXT `
+            -EvidenceDirectory "$env:RUNNER_TEMP/zentra-deployment/finops" 2>&1 |
+            Tee-Object -FilePath "$env:RUNNER_TEMP/zentra-deployment/finops-verificacion.log"
+
       - name: Analizar el despliegue con OWASP ZAP
         run: |
           mkdir -p "$RUNNER_TEMP/zentra-deployment/dast"

@@ -18,7 +18,7 @@ La idea es tomar esta aplicación y automatizar sus pruebas, la construcción de
 | Provisionamiento y despliegue en CI | Terraform, despliegue, comprobaciones y limpieza automática validados en GitHub Actions. |
 | SAST y DAST | Semgrep y npm audit aprobados; ZAP ejecutado con advertencias documentadas. |
 | Prometheus y Grafana | Dashboard y tres fuentes de métricas comprobados localmente y en GitHub Actions. |
-| FinOps: límites, escalado y apagado de recursos | Requests, límites, HPA y limpieza automática del cluster de CI. El entorno local se elimina a demanda. |
+| FinOps: límites, escalado y apagado de recursos | Cuotas y recursos revisados localmente; apagado del contenedor duplicado comprobado. Validación en CI en curso. |
 | Informe final en PDF o Google Docs | Pendiente. |
 
 ## Ejecutar la demo en tu máquina
@@ -383,6 +383,59 @@ kubectl --kubeconfig .local/kubeconfig --context kind-zentra-local delete -k k8s
 Para apagar el entorno completo, usá `terraform destroy` como se explica en la sección de Terraform. En CI la limpieza elimina también los recursos del monitoreo.
 
 Referencias: [métricas de Traefik](https://doc.traefik.io/traefik/reference/install-configuration/observability/metrics/), [configuración de Prometheus](https://prometheus.io/docs/prometheus/latest/configuration/configuration/) y [provisionamiento de Grafana](https://grafana.com/docs/grafana/latest/administration/provisioning/).
+
+## FinOps: controlar el consumo del laboratorio
+
+El proyecto usa kind en Docker, sin contratar infraestructura cloud. Las medidas se comprueban en recursos reservados, límites y limpieza; no se calculan ahorros monetarios sin una factura o una tarifa real.
+
+### Recursos y cuotas
+
+Todos los contenedores de la aplicación y del monitoreo tienen requests y limits de CPU y memoria. El request reserva capacidad para el scheduler; el limit establece el máximo del contenedor. Las cuotas limitan lo que se puede admitir en cada namespace. No son un límite de facturación ni una reserva física de toda la cuota.
+
+| Namespace | Máximo de pods | Requests CPU / memoria | Limits CPU / memoria |
+| --- | --- | --- | --- |
+| `zentra` | 6 | 600m / 768 MiB | 3 CPU / 1536 MiB |
+| `monitoring` | 6 | 1 CPU / 1280 MiB | 3 CPU / 3 GiB |
+
+Las cuotas están en [k8s/base/quota.yaml](k8s/base/quota.yaml) y [k8s/monitoring/quota.yaml](k8s/monitoring/quota.yaml). Dejan margen para las réplicas temporales de un rolling update, además de las cuatro réplicas máximas del HPA.
+
+La [medición anterior de Grafana](evidence/monitoring/consumo-local.txt) registró 343 MiB, cerca del límite de 384 MiB. Se ajustó su request de memoria a 384 MiB y el límite a 512 MiB para dar margen al uso observado. Este ajuste aumenta la reserva; busca evitar reinicios por memoria, no presentar una reducción ficticia de consumo. Las otras asignaciones se conservaron para no extrapolar una medición de reposo a una prueba de carga.
+
+### Escalado y almacenamiento
+
+El HPA mantiene entre dos y cuatro réplicas de Zentra y reduce las réplicas cuando baja la carga. El recorrido de cuatro a dos ya quedó registrado en [las pruebas de escalado](evidence/deployment/escalado.txt) y en los gráficos de Grafana. Para la aplicación, esa bajada reduce los requests de 400m y 512 MiB a 200m y 256 MiB. El cálculo no incluye addons ni el control plane, y no equivale a una reducción del 50% en el costo total.
+
+Se conserva un worker por defecto. Terraform permite elegir entre uno y tres; el HPA escala pods, no crea ni elimina nodos. Prometheus mantiene la retención de seis horas o 128 MB de bloques y el monitoreo usa volúmenes temporales, como se explica en su sección. Los artifacts de Actions vencen a los 30 días.
+
+### Apagar lo que no se usa
+
+En cada ejecución de `main`, el cluster de prueba se elimina con Terraform al terminar. El paso de limpieza usa `always()` y comprueba que no queden contenedores de ese cluster. La [validación de monitoreo](evidence/monitoring/limpieza-ci.txt) ya demostró cero nodos restantes; también se comprobó la limpieza después de una validación fallida.
+
+El contenedor `zentra-demo`, usado en la primera prueba de Docker, quedó detenido porque la demo ahora se ejecuta en Kubernetes. La [evidencia del apagado](evidence/finops/duplicado-apagado.json) registra su imagen y sus estados antes y después. Se puede volver a iniciar con `docker start zentra-demo` si se quiere repetir esa prueba.
+
+El cluster local se mantiene encendido durante la preparación de la entrega. No tiene un horario de apagado automático. Al terminar de usarlo, desde la raíz del repo:
+
+```powershell
+./.tools/terraform.exe -chdir=infra/terraform destroy
+```
+
+Terraform pedirá confirmar la eliminación. Se perderán los datos temporales de Prometheus y Grafana. El estado, el kubeconfig y la salida completa de destroy pueden contener credenciales: no se incluyen en las evidencias. Para reconstruirlo, repetí los pasos de Terraform, despliegue y monitoreo del README. Los port-forward se cierran con `Ctrl+C` en las terminales donde se iniciaron.
+
+### Validar FinOps
+
+Con aplicación y monitoreo instalados:
+
+```powershell
+./scripts/verificar-finops.ps1 -EvidenceDirectory .local/finops-check
+kubectl --kubeconfig .local/kubeconfig --context kind-zentra-local get resourcequota -n zentra
+kubectl --kubeconfig .local/kubeconfig --context kind-zentra-local get resourcequota -n monitoring
+```
+
+La comprobación exige cuotas activas, requests y limits en los deployments y un HPA entre dos y cuatro réplicas. También envía un pod con un request de 2 CPU usando `--dry-run=server`: la API debe rechazarlo por exceder `zentra-budget`. El pod nunca se crea ni descarga una imagen. Un rechazo por otro motivo no se toma como prueba válida.
+
+La validación local y las muestras de consumo están en [presupuestos-local.json](evidence/finops/presupuestos-local.json), [consumo-zentra.txt](evidence/finops/consumo-zentra.txt) y [consumo-monitoring.txt](evidence/finops/consumo-monitoring.txt). CI ejecuta esta misma comprobación después de validar el monitoreo y antes de DAST.
+
+Referencias: [requests y limits en Kubernetes](https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/) y [ResourceQuota](https://kubernetes.io/docs/concepts/policy/resource-quotas/).
 
 ## Análisis de seguridad
 

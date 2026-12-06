@@ -1,0 +1,104 @@
+{
+  "checked_at": "2026-12-06T16:58:24.7574461Z",
+  "context": "kind-zentra-local",
+  "quotas": [
+    {
+      "namespace": "zentra",
+      "hard": {
+        "limits.cpu": "3",
+        "limits.memory": "1536Mi",
+        "pods": "6",
+        "requests.cpu": "600m",
+        "requests.memory": "768Mi"
+      },
+      "used": {
+        "limits.cpu": "1",
+        "limits.memory": "512Mi",
+        "pods": "2",
+        "requests.cpu": "200m",
+        "requests.memory": "256Mi"
+      }
+    },
+    {
+      "namespace": "monitoring",
+      "hard": {
+        "limits.cpu": "3",
+        "limits.memory": "3Gi",
+        "pods": "6",
+        "requests.cpu": "1",
+        "requests.memory": "1280Mi"
+      },
+      "used": {
+        "limits.cpu": "1200m",
+        "limits.memory": "1152Mi",
+        "pods": "3",
+        "requests.cpu": "250m",
+        "requests.memory": "544Mi"
+      }
+    }
+  ],
+  "containers": [
+    {
+      "deployment": "zentra",
+      "resources": {
+        "limits": {
+          "cpu": "500m",
+          "memory": "256Mi"
+        },
+        "requests": {
+          "cpu": "100m",
+          "memory": "128Mi"
+        }
+      },
+      "namespace": "zentra"
+    },
+    {
+      "deployment": "grafana",
+      "resources": {
+        "limits": {
+          "cpu": "500m",
+          "memory": "512Mi"
+        },
+        "requests": {
+          "cpu": "100m",
+          "memory": "384Mi"
+        }
+      },
+      "namespace": "monitoring"
+    },
+    {
+      "deployment": "kube-state-metrics",
+      "resources": {
+        "limits": {
+          "cpu": "200m",
+          "memory": "128Mi"
+        },
+        "requests": {
+          "cpu": "50m",
+          "memory": "32Mi"
+        }
+      },
+      "namespace": "monitoring"
+    },
+    {
+      "deployment": "prometheus",
+      "resources": {
+        "limits": {
+          "cpu": "500m",
+          "memory": "512Mi"
+        },
+        "requests": {
+          "cpu": "100m",
+          "memory": "128Mi"
+        }
+      },
+      "namespace": "monitoring"
+    }
+  ],
+  "hpa": {
+    "min": 2,
+    "max": 4
+  },
+  "oversized_pod_rejected_in_server_dry_run": true,
+  "rejection": "Error from server (Forbidden): error when creating \"STDIN\": pods \"quota-check-6tzlt\" is forbidden: exceeded quota: zentra-budget, requested: requests.cpu=2, used: requests.cpu=200m, limited: requests.cpu=600m"
+}
