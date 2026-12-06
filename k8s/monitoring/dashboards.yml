@@ -1,0 +1,10 @@
+apiVersion: 1
+providers:
+  - name: Zentra
+    orgId: 1
+    folder: Zentra
+    type: file
+    disableDeletion: true
+    allowUiUpdates: false
+    options:
+      path: /var/lib/grafana/dashboards

@@ -17,7 +17,7 @@ La idea es tomar esta aplicación y automatizar sus pruebas, la construcción de
 | Kubernetes: Deployment, Service, Ingress y HPA | Demo desplegada; acceso por Ingress y escalado de 2 a 4 réplicas y vuelta a 2 comprobados. |
 | Provisionamiento y despliegue en CI | Terraform, despliegue, comprobaciones y limpieza automática validados en GitHub Actions. |
 | SAST y DAST | Semgrep y npm audit aprobados; ZAP ejecutado con advertencias documentadas. |
-| Prometheus y Grafana | Pendiente. |
+| Prometheus y Grafana | Instalación y comprobaciones en curso. |
 | FinOps: límites, escalado y apagado de recursos | Requests, límites, HPA y limpieza automática del cluster de CI. El entorno local se elimina a demanda. |
 | Informe final en PDF o Google Docs | Pendiente. |
 
@@ -238,7 +238,7 @@ Cada pod solicita `100m` de CPU y `128Mi` de memoria, con límites de `500m` y `
 
 Traefik usa la versión 3.8.0. metrics-server usa los [manifiestos oficiales de la versión 0.9.1](https://github.com/kubernetes-sigs/metrics-server/releases/tag/v0.9.1), incluidos en el repo. Las imágenes de ambos componentes también están fijadas por digest.
 
-El parche local de metrics-server agrega `--kubelet-insecure-tls` porque kind usa certificados autofirmados en sus kubelets. Este ajuste corresponde al laboratorio local; para otro entorno hay que configurar la CA de esos certificados. metrics-server proporciona las métricas del HPA; Prometheus y Grafana siguen pendientes.
+El parche local de metrics-server agrega `--kubelet-insecure-tls` porque kind usa certificados autofirmados en sus kubelets. Este ajuste corresponde al laboratorio local; para otro entorno hay que configurar la CA de esos certificados. metrics-server proporciona las métricas de CPU del HPA. El monitoreo con Prometheus y Grafana se instala por separado, como se explica abajo.
 
 ### Comprobar el despliegue
 
@@ -303,6 +303,67 @@ El detalle del tercer trabajo muestra también la creación y la eliminación de
 ![Pasos de provisionamiento, despliegue, comprobación y limpieza aprobados](evidence/pipeline/despliegue-y-limpieza.jpg)
 
 Este pipeline entrega y comprueba la aplicación en un entorno temporal de pruebas. La siguiente sección describe los controles de seguridad incorporados después de esa ejecución.
+
+## Monitoreo con Prometheus y Grafana
+
+El monitoreo tiene tres componentes, definidos en [k8s/monitoring](k8s/monitoring): Prometheus 3.16.0, Grafana 13.3.2 y kube-state-metrics 2.20.0. Las imágenes están fijadas por digest.
+
+Prometheus consulta cada 15 segundos sus propias métricas, el tráfico HTTP de Traefik y el estado de los objetos de Zentra. kube-state-metrics solo puede leer pods, deployments y HPA del namespace `zentra`; no recibe permisos para leer secretos. Prometheus y Grafana no montan credenciales de Kubernetes.
+
+El dashboard **Zentra · Tráfico y Kubernetes** se carga desde [zentra.json](k8s/monitoring/zentra.json). Muestra fuentes disponibles, solicitudes por segundo, duración p95, códigos HTTP, réplicas disponibles, réplicas deseadas por el HPA y reinicios. Las métricas de tráfico se miden en Traefik; no son métricas internas del proceso de Next.js ni de CPU y memoria consumidas por cada pod.
+
+### Instalar y abrir el monitoreo
+
+Primero creá el cluster con Terraform y desplegá la aplicación. Después, desde la raíz del repo:
+
+```powershell
+./scripts/instalar-monitoreo.ps1
+./scripts/verificar-monitoreo.ps1 -EvidenceDirectory .local/monitoring-check
+```
+
+La instalación genera una contraseña aleatoria y crea el Secret `grafana-admin`. Guarda una copia local en `.local/grafana-admin-password`, carpeta excluida de Git. Si el Secret ya existe, reutiliza la contraseña. No subas ese archivo ni capturas que lo muestren.
+
+En una terminal, abrí el acceso local a Grafana:
+
+```powershell
+kubectl --kubeconfig .local/kubeconfig --context kind-zentra-local -n monitoring port-forward --address 127.0.0.1 service/grafana 3001:3000
+```
+
+Entrá a [localhost:3001](http://localhost:3001), con usuario `admin` y la contraseña del archivo local. El dashboard está en la carpeta **Zentra** y también se usa como inicio. La edición se hace en el JSON del repo, para conservar la misma configuración al reinstalar.
+
+Para revisar las fuentes y hacer consultas directamente en Prometheus, ejecutá en otra terminal:
+
+```powershell
+kubectl --kubeconfig .local/kubeconfig --context kind-zentra-local -n monitoring port-forward --address 127.0.0.1 service/prometheus 9090:9090
+```
+
+Abrí [localhost:9090](http://localhost:9090) y consultá `up`. Deben aparecer los trabajos `prometheus`, `traefik` y `kube-state-metrics` con valor 1. Los servicios son internos: no hay Ingress ni NodePort para los paneles o el puerto de métricas de Traefik. Detené cada port-forward con `Ctrl+C`.
+
+### Comprobar los datos
+
+`verificar-monitoreo.ps1` envía 30 solicitudes al catálogo y una a una ruta inexistente. Después consulta la API de Prometheus hasta encontrar las tres fuentes UP, tráfico acumulado, tasa de solicitudes, latencia p95, al menos dos réplicas disponibles y métricas del HPA. También comprueba la salud de Grafana. Si faltan datos, falla.
+
+Para ver movimiento sostenido en los gráficos podés usar una carga corta:
+
+```sh
+node scripts/probar-escalado.mjs 60 4
+```
+
+En CI se instala y comprueba este mismo monitoreo antes de DAST. Los resultados quedan en `monitoreo/metricas.json` dentro del artifact de despliegue. La contraseña, el kubeconfig y el estado de Terraform quedan fuera del artifact.
+
+### Almacenamiento y recursos
+
+Cada componente tiene requests y límites. Prometheus retiene hasta seis horas o 128 MB de bloques; su volumen temporal admite 512 MiB para contemplar el WAL y otros archivos. Grafana también usa almacenamiento temporal. Los datos se pierden al reemplazar los pods; las configuraciones y el dashboard se recuperan desde Git. Este laboratorio no implementa almacenamiento histórico, alta disponibilidad ni alertas automáticas.
+
+Para quitar solo el monitoreo:
+
+```powershell
+kubectl --kubeconfig .local/kubeconfig --context kind-zentra-local delete -k k8s/monitoring
+```
+
+Para apagar el entorno completo, usá `terraform destroy` como se explica en la sección de Terraform. En CI la limpieza elimina también los recursos del monitoreo.
+
+Referencias: [métricas de Traefik](https://doc.traefik.io/traefik/reference/install-configuration/observability/metrics/), [configuración de Prometheus](https://prometheus.io/docs/prometheus/latest/configuration/configuration/) y [provisionamiento de Grafana](https://grafana.com/docs/grafana/latest/administration/provisioning/).
 
 ## Análisis de seguridad
 

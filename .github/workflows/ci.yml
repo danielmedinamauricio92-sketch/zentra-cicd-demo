@@ -281,6 +281,19 @@ jobs:
           ./scripts/verificar-despliegue.ps1 -Context $env:KUBE_CONTEXT -ExpectedImage $env:DEPLOY_IMAGE 2>&1 |
             Tee-Object -FilePath "$env:RUNNER_TEMP/zentra-deployment/verificacion.log"
 
+      - name: Instalar Prometheus y Grafana
+        shell: pwsh
+        run: |
+          ./scripts/instalar-monitoreo.ps1 -Context $env:KUBE_CONTEXT 2>&1 |
+            Tee-Object -FilePath "$env:RUNNER_TEMP/zentra-deployment/monitoreo-instalacion.log"
+
+      - name: Comprobar la recolección de métricas
+        shell: pwsh
+        run: |
+          ./scripts/verificar-monitoreo.ps1 -Context $env:KUBE_CONTEXT `
+            -EvidenceDirectory "$env:RUNNER_TEMP/zentra-deployment/monitoreo" 2>&1 |
+            Tee-Object -FilePath "$env:RUNNER_TEMP/zentra-deployment/monitoreo-verificacion.log"
+
       - name: Analizar el despliegue con OWASP ZAP
         run: |
           mkdir -p "$RUNNER_TEMP/zentra-deployment/dast"
