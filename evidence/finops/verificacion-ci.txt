@@ -1,0 +1,1 @@
+Cuotas activas; contenedores con requests y limits; HPA entre 2 y 4; pod excesivo rechazado sin crearlo.

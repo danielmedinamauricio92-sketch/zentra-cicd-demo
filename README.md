@@ -18,7 +18,7 @@ La idea es tomar esta aplicación y automatizar sus pruebas, la construcción de
 | Provisionamiento y despliegue en CI | Terraform, despliegue, comprobaciones y limpieza automática validados en GitHub Actions. |
 | SAST y DAST | Semgrep y npm audit aprobados; ZAP ejecutado con advertencias documentadas. |
 | Prometheus y Grafana | Dashboard y tres fuentes de métricas comprobados localmente y en GitHub Actions. |
-| FinOps: límites, escalado y apagado de recursos | Cuotas y recursos revisados localmente; apagado del contenedor duplicado comprobado. Validación en CI en curso. |
+| FinOps: límites, escalado y apagado de recursos | Cuotas y asignaciones verificadas localmente y en CI; HPA, apagado del contenedor duplicado y limpieza del cluster comprobados. |
 | Informe final en PDF o Google Docs | Pendiente. |
 
 ## Ejecutar la demo en tu máquina
@@ -81,7 +81,7 @@ El archivo [ci.yml](.github/workflows/ci.yml) define cuatro trabajos:
 1. **Tests and production build:** instala las dependencias con `npm ci`, corre las pruebas y compila. Se ejecuta en cada push y pull request.
 2. **Revisar código y dependencias:** ejecuta Semgrep y npm audit en paralelo con las pruebas. Si encuentra hallazgos o falla la auditoría, bloquea la publicación.
 3. **Publish and verify GHCR image:** si los dos controles anteriores pasan y la rama es `main`, construye la imagen y la publica en GHCR. Después la descarga, levanta un contenedor temporal y comprueba las rutas y el usuario. Al terminar elimina ese contenedor.
-4. **Crear, desplegar y comprobar Kubernetes:** recibe el digest del trabajo anterior, crea un cluster de prueba con Terraform y despliega esa imagen. Comprueba Ingress, réplicas, HPA y usuario de ejecución; instala y valida Prometheus y Grafana; ejecuta DAST. Por último elimina el cluster, incluso si falla una comprobación.
+4. **Crear, desplegar y comprobar Kubernetes:** recibe el digest del trabajo anterior, crea un cluster de prueba con Terraform y despliega esa imagen. Comprueba Ingress, réplicas, HPA y usuario de ejecución; instala y valida Prometheus y Grafana; comprueba las cuotas de recursos y ejecuta DAST. Por último elimina el cluster, incluso si falla una comprobación.
 
 También se puede iniciar desde [Actions > Zentra CI](https://github.com/danielmedinamauricio92-sketch/zentra-cicd-demo/actions/workflows/ci.yml), con **Run workflow**. La publicación solo se habilita para `main`, tanto en pushes como en ejecuciones manuales. Las demás ramas y las pull requests no publican imágenes.
 
@@ -435,6 +435,10 @@ La comprobación exige cuotas activas, requests y limits en los deployments y un
 
 La validación local y las muestras de consumo están en [presupuestos-local.json](evidence/finops/presupuestos-local.json), [consumo-zentra.txt](evidence/finops/consumo-zentra.txt) y [consumo-monitoring.txt](evidence/finops/consumo-monitoring.txt). CI ejecuta esta misma comprobación después de validar el monitoreo y antes de DAST.
 
+La [ejecución 47676369150](https://github.com/danielmedinamauricio92-sketch/zentra-cicd-demo/actions/runs/47676369150) pasó los cuatro trabajos, incluida la comprobación de FinOps. El pod de prueba fue rechazado por solicitar 2 CPU frente a una cuota de 600m, con 200m ya reservados por la aplicación. No se creó ningún recurso de esa prueba. Después pasaron DAST y `terraform destroy`, con cero nodos restantes del cluster temporal.
+
+Los resultados están en [presupuestos-ci.json](evidence/finops/presupuestos-ci.json), [verificacion-ci.txt](evidence/finops/verificacion-ci.txt), [limpieza-ci.txt](evidence/finops/limpieza-ci.txt) y [ejecucion.json](evidence/finops/ejecucion.json). También se guardaron las muestras de consumo de [Zentra](evidence/finops/consumo-zentra-ci.txt) y del [monitoreo](evidence/finops/consumo-monitoring-ci.txt) en CI.
+
 Referencias: [requests y limits en Kubernetes](https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/) y [ResourceQuota](https://kubernetes.io/docs/concepts/policy/resource-quotas/).
 
 ## Análisis de seguridad
@@ -526,7 +530,7 @@ El paquete aparece como público y muestra las etiquetas de los commits publicad
 
 La auditoría completa de npm dio cero vulnerabilidades conocidas el 6 de diciembre de 2026. SAST y DAST se ejecutaron; las advertencias de DAST están documentadas arriba. Todavía no se hizo un análisis de vulnerabilidades de la imagen base.
 
-Falta revisar las medidas de FinOps y preparar el informe final.
+Falta preparar el informe final y el enlace de entrega.
 
 ## Entrega final
 

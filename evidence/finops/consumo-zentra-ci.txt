@@ -1,0 +1,3 @@
+NAME                      CPU(cores)   MEMORY(bytes)   
+zentra-6b466b875b-p9cdt   4m           38Mi            
+zentra-6b466b875b-tsgpp   1m           42Mi            
