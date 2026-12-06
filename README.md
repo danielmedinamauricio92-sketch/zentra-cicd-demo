@@ -75,10 +75,11 @@ Los resultados están en [el log del build](evidence/docker/build.txt), [el arra
 
 ## Cómo funciona GitHub Actions
 
-El archivo [ci.yml](.github/workflows/ci.yml) define dos trabajos:
+El archivo [ci.yml](.github/workflows/ci.yml) define tres trabajos:
 
 1. **Tests and production build:** instala las dependencias con `npm ci`, corre las pruebas y compila. Se ejecuta en cada push y pull request.
 2. **Publish and verify GHCR image:** si el primero pasa y la rama es `main`, construye la imagen y la publica en GHCR. Después la descarga, levanta un contenedor temporal y comprueba las rutas y el usuario. Al terminar elimina ese contenedor.
+3. **Crear, desplegar y comprobar Kubernetes:** recibe el digest del trabajo anterior, crea un cluster de prueba con Terraform, despliega esa imagen y comprueba el Ingress, las réplicas, las métricas del HPA y el usuario de ejecución. Por último elimina el cluster. La primera ejecución integrada todavía está pendiente de validación.
 
 También se puede iniciar desde [Actions > Zentra CI](https://github.com/danielmedinamauricio92-sketch/zentra-cicd-demo/actions/workflows/ci.yml), con **Run workflow**. La publicación solo se habilita para `main`, tanto en pushes como en ejecuciones manuales. Las demás ramas y las pull requests no publican imágenes.
 
@@ -189,7 +190,7 @@ Las comprobaciones del 5 de diciembre de 2026 quedaron guardadas en [evidence/te
 - [Entradas inválidas](evidence/terraform/restricciones.txt): rechazo de workers inválidos, puertos repetidos y redes superpuestas, sin aplicar esos planes.
 - [Nodos](evidence/terraform/nodos.txt) y [DNS](evidence/terraform/dns.txt): cluster disponible y resolución de nombres funcionando.
 
-El workflow [Validar Terraform](.github/workflows/terraform.yml) revisa el formato y la configuración cuando cambian los archivos de Terraform. Usa el lockfile y no configura el backend ni crea infraestructura. La ejecución del provisionamiento dentro del pipeline queda pendiente para la integración con el despliegue.
+El workflow [Validar Terraform](.github/workflows/terraform.yml) revisa el formato y la configuración cuando cambian los archivos de Terraform. Usa el lockfile y no configura el backend ni crea infraestructura. El provisionamiento está configurado en el tercer trabajo de Zentra CI, después de publicar la imagen; su primera ejecución integrada está pendiente de validación.
 
 La [primera ejecución en GitHub](https://github.com/danielmedinamauricio92-sketch/zentra-cicd-demo/actions/runs/47557439599) pasó todos los controles. Sus datos están en [ejecucion-github.json](evidence/terraform/ejecucion-github.json).
 
@@ -278,7 +279,19 @@ En el navegador también se comprobó el filtro Puma a través de `localhost:808
 
 ![Catálogo filtrado por Puma, servido por el Ingress de Kubernetes](evidence/deployment/zentra-ingress.jpg)
 
-El despliegue de esta etapa se ejecuta con el script local. Conectar la creación del cluster y el despliegue al pipeline de GitHub Actions sigue pendiente.
+### Despliegue de prueba en GitHub Actions
+
+El pipeline usa los mismos archivos Terraform y Kubernetes. Crea un cluster llamado `zentra-ci-<run_id>` dentro de un runner Ubuntu de GitHub. Es un entorno temporal: no se conecta al cluster de tu computadora ni lo publica en internet.
+
+La imagen se pasa por digest desde el trabajo de publicación. El script genera una configuración temporal de Kustomize en `.local/deployment`, que sustituye la imagen de la base por la recién publicada. Los archivos de `k8s/base` conservan su referencia de prueba local.
+
+El trabajo ejecuta `init`, `validate`, `plan` y `apply`, despliega los componentes y llama a [verificar-despliegue.ps1](scripts/verificar-despliegue.ps1). Este script exige que la imagen coincida con la publicada, que haya suficientes pods Ready y que el HPA pueda leer métricas. También comprueba las cinco rutas HTTP y el UID 1000.
+
+Los pasos de recolección y limpieza se ejecutan también si falla una comprobación. La limpieza intenta `terraform destroy` y comprueba que no queden nodos del cluster de esa ejecución. Si necesita recuperar nodos que hayan quedado sueltos, los identifica por la etiqueta del cluster. Los pushes nuevos a `main` esperan a que termine la ejecución activa para evitar interrumpir esta limpieza.
+
+El artifact `deployment-evidence-<run_id>-<intento>` guarda los logs de creación, despliegue, comprobación y limpieza durante 30 días. El estado, el plan binario y el kubeconfig quedan fuera del artifact. La salida completa de `terraform destroy` se guarda solo en una carpeta privada del runner, porque el provider puede mostrar credenciales al describir el recurso que elimina.
+
+La primera ejecución completa todavía está pendiente de validación. Los análisis SAST y DAST se incorporarán en una etapa posterior.
 
 ## Capturas de las validaciones
 
@@ -322,7 +335,7 @@ El paquete aparece como público y muestra las etiquetas de los commits publicad
 
 La consulta `npm audit --omit=dev` dio cero vulnerabilidades conocidas en las dependencias de producción el 5 de diciembre de 2026. La instalación completa sí reportó avisos en las dependencias de desarrollo, que todavía hay que revisar. Tampoco se hicieron aún los análisis SAST, DAST ni el análisis de la imagen base.
 
-Falta integrar Terraform y el despliegue al pipeline, realizar SAST y DAST, conectar Prometheus y Grafana, y completar las medidas de FinOps.
+Falta validar la primera ejecución integrada del despliegue, realizar SAST y DAST, conectar Prometheus y Grafana, y completar las medidas de FinOps.
 
 ## Entrega final
 

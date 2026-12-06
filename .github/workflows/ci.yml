@@ -10,7 +10,7 @@ permissions:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   test-and-build:
@@ -73,6 +73,9 @@ jobs:
     permissions:
       contents: read
       packages: write
+    outputs:
+      image: ${{ steps.image.outputs.name }}
+      digest: ${{ steps.build.outputs.digest }}
     defaults:
       run:
         shell: bash
@@ -173,5 +176,108 @@ jobs:
         with:
           name: registry-evidence-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/zentra-registry/
+          retention-days: 30
+          if-no-files-found: warn
+
+  deploy-test:
+    name: Crear, desplegar y comprobar Kubernetes
+    needs: publish-image
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    defaults:
+      run:
+        shell: bash
+    env:
+      TF_IN_AUTOMATION: 'true'
+      TF_INPUT: 'false'
+      TF_VAR_cluster_name: zentra-ci-${{ github.run_id }}
+      KUBE_CONTEXT: kind-zentra-ci-${{ github.run_id }}
+      DEPLOY_IMAGE: ${{ needs.publish-image.outputs.image }}@${{ needs.publish-image.outputs.digest }}
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Preparar las carpetas y comprobar la referencia de imagen
+        run: |
+          mkdir -p .local "$RUNNER_TEMP/zentra-deployment" "$RUNNER_TEMP/zentra-private" "$RUNNER_TEMP/zentra-bin"
+          [[ "$DEPLOY_IMAGE" =~ ^ghcr\.io/[a-z0-9._/-]+@sha256:[a-f0-9]{64}$ ]]
+          printf 'Commit: %s\nImagen: %s\nCluster: %s\n' "$GITHUB_SHA" "$DEPLOY_IMAGE" "$TF_VAR_cluster_name" > "$RUNNER_TEMP/zentra-deployment/version.txt"
+
+      - name: Preparar Terraform 1.17.3
+        uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: '1.17.3'
+          terraform_wrapper: false
+
+      - name: Preparar kubectl 1.36.4
+        run: |
+          curl --fail --silent --show-error --location https://dl.k8s.io/release/v1.36.4/bin/linux/amd64/kubectl -o "$RUNNER_TEMP/zentra-bin/kubectl"
+          printf '8b8f088da2dab964f853b38464033b1be15ede2839eca751482357c45abdd05a  %s\n' "$RUNNER_TEMP/zentra-bin/kubectl" | sha256sum --check
+          chmod +x "$RUNNER_TEMP/zentra-bin/kubectl"
+          echo "$RUNNER_TEMP/zentra-bin" >> "$GITHUB_PATH"
+
+      - name: Validar Terraform y revisar el plan
+        run: |
+          terraform -chdir=infra/terraform fmt -check -recursive
+          terraform -chdir=infra/terraform init -input=false -lockfile=readonly -no-color 2>&1 | tee "$RUNNER_TEMP/zentra-deployment/terraform-init.log"
+          terraform -chdir=infra/terraform validate -no-color
+          terraform -chdir=infra/terraform plan -input=false -no-color -out=../../.local/cluster.tfplan 2>&1 | tee "$RUNNER_TEMP/zentra-deployment/terraform-plan.log"
+
+      - name: Crear el cluster de prueba
+        run: terraform -chdir=infra/terraform apply -input=false -no-color ../../.local/cluster.tfplan 2>&1 | tee "$RUNNER_TEMP/zentra-deployment/terraform-apply.log"
+
+      - name: Desplegar la imagen publicada
+        shell: pwsh
+        run: |
+          ./scripts/desplegar-local.ps1 -Context $env:KUBE_CONTEXT -Image $env:DEPLOY_IMAGE 2>&1 |
+            Tee-Object -FilePath "$env:RUNNER_TEMP/zentra-deployment/despliegue.log"
+
+      - name: Comprobar Ingress, imagen, pods y HPA
+        shell: pwsh
+        run: |
+          ./scripts/verificar-despliegue.ps1 -Context $env:KUBE_CONTEXT -ExpectedImage $env:DEPLOY_IMAGE 2>&1 |
+            Tee-Object -FilePath "$env:RUNNER_TEMP/zentra-deployment/verificacion.log"
+
+      - name: Guardar el estado y los logs de la aplicación
+        if: ${{ always() }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/zentra-deployment"
+          if [[ -f .local/kubeconfig ]]; then
+            kubectl --kubeconfig .local/kubeconfig --context "$KUBE_CONTEXT" --request-timeout=10s get nodes -o wide > "$RUNNER_TEMP/zentra-deployment/nodos.log" 2>&1 || true
+            kubectl --kubeconfig .local/kubeconfig --context "$KUBE_CONTEXT" --request-timeout=10s get deployments,pods,services,ingresses,hpa -n zentra -o wide > "$RUNNER_TEMP/zentra-deployment/recursos.log" 2>&1 || true
+            kubectl --kubeconfig .local/kubeconfig --context "$KUBE_CONTEXT" --request-timeout=10s logs -n zentra deployment/zentra --tail=40 > "$RUNNER_TEMP/zentra-deployment/aplicacion.log" 2>&1 || true
+          fi
+
+      - name: Eliminar el cluster de prueba
+        if: ${{ always() }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/zentra-deployment" "$RUNNER_TEMP/zentra-private"
+          destroy_status=0
+          if [[ -f .local/terraform.tfstate && -d infra/terraform/.terraform ]]; then
+            # El plan de destroy puede mostrar credenciales del provider: no publicar su salida completa.
+            terraform -chdir=infra/terraform destroy -auto-approve -input=false -no-color > "$RUNNER_TEMP/zentra-private/terraform-destroy.log" 2>&1 || destroy_status=$?
+            grep '^Destroy complete!' "$RUNNER_TEMP/zentra-private/terraform-destroy.log" > "$RUNNER_TEMP/zentra-deployment/limpieza.log" || true
+          fi
+          mapfile -t remaining_nodes < <(docker ps -aq --filter "label=io.x-k8s.kind.cluster=$TF_VAR_cluster_name")
+          if (( ${#remaining_nodes[@]} > 0 )); then
+            echo 'Se encontraron nodos del cluster de prueba; se eliminan como recuperación.' >> "$RUNNER_TEMP/zentra-deployment/limpieza.log"
+            docker rm --force "${remaining_nodes[@]}" >> "$RUNNER_TEMP/zentra-deployment/limpieza.log"
+          fi
+          remaining=$(docker ps -aq --filter "label=io.x-k8s.kind.cluster=$TF_VAR_cluster_name")
+          [[ -z "$remaining" ]]
+          printf 'Cluster: %s\nNodos restantes: 0\nCódigo de salida de terraform destroy: %s\n' "$TF_VAR_cluster_name" "$destroy_status" | tee -a "$RUNNER_TEMP/zentra-deployment/limpieza.log"
+          exit "$destroy_status"
+
+      - name: Subir las evidencias del despliegue y la limpieza
+        if: ${{ always() }}
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: deployment-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/zentra-deployment/
           retention-days: 30
           if-no-files-found: warn
