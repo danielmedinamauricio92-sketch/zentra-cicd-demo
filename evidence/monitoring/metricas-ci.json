@@ -1,0 +1,101 @@
+{
+  "context": "kind-zentra-ci-47674266329",
+  "checked_at": "2026-12-06T16:44:08.0150337Z",
+  "targets": [
+    {
+      "metric": {
+        "__name__": "up",
+        "instance": "localhost:9090",
+        "job": "prometheus"
+      },
+      "value": [
+        1796575447.709,
+        "1"
+      ]
+    },
+    {
+      "metric": {
+        "__name__": "up",
+        "instance": "zentra-traefik-metrics.ingress-system.svc.cluster.local:9100",
+        "job": "traefik"
+      },
+      "value": [
+        1796575447.709,
+        "1"
+      ]
+    },
+    {
+      "metric": {
+        "__name__": "up",
+        "instance": "kube-state-metrics.monitoring.svc.cluster.local:8080",
+        "job": "kube-state-metrics"
+      },
+      "value": [
+        1796575447.709,
+        "1"
+      ]
+    }
+  ],
+  "requests": [
+    {
+      "metric": {},
+      "value": [
+        1796575447.758,
+        "39"
+      ]
+    }
+  ],
+  "available_replicas": [
+    {
+      "metric": {
+        "__name__": "kube_deployment_status_replicas_available",
+        "deployment": "zentra",
+        "instance": "kube-state-metrics.monitoring.svc.cluster.local:8080",
+        "job": "kube-state-metrics",
+        "namespace": "zentra"
+      },
+      "value": [
+        1796575447.815,
+        "2"
+      ]
+    }
+  ],
+  "hpa_desired_replicas": [
+    {
+      "metric": {
+        "__name__": "kube_horizontalpodautoscaler_status_desired_replicas",
+        "horizontalpodautoscaler": "zentra",
+        "instance": "kube-state-metrics.monitoring.svc.cluster.local:8080",
+        "job": "kube-state-metrics",
+        "namespace": "zentra"
+      },
+      "value": [
+        1796575447.866,
+        "2"
+      ]
+    }
+  ],
+  "requests_per_second": [
+    {
+      "metric": {},
+      "value": [
+        1796575447.912,
+        "0.6974044444444444"
+      ]
+    }
+  ],
+  "latency_p95_seconds": [
+    {
+      "metric": {},
+      "value": [
+        1796575447.962,
+        "0.09731984944584086"
+      ]
+    }
+  ],
+  "grafana": {
+    "database": "ok",
+    "version": "13.3.2",
+    "commit": "bd754986872f554d30a147ebd605a7fe15881a28"
+  }
+}

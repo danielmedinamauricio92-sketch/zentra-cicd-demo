@@ -1,0 +1,14 @@
+NAME                                 READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS           IMAGES                                                                                                                                  SELECTOR
+deployment.apps/grafana              1/1     1            1           53s   grafana              grafana/grafana:13.3.2@sha256:81556409ba48b2b922e0adb69a2511337d8ba7578f11962eefa6149a2d815101                                          app=grafana
+deployment.apps/kube-state-metrics   1/1     1            1           53s   kube-state-metrics   registry.k8s.io/kube-state-metrics/kube-state-metrics:v2.20.0@sha256:42cfe3723a5f058171c627537fb57a3ea0f26e4380fa18555a95cb1a1b4cfc5b   app=kube-state-metrics
+deployment.apps/prometheus           1/1     1            1           53s   prometheus           prom/prometheus:v3.16.0@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06                                         app=prometheus
+
+NAME                                      READY   STATUS    RESTARTS   AGE   IP           NODE                           NOMINATED NODE   READINESS GATES
+pod/grafana-cc6dd4ff-czdc7                1/1     Running   0          53s   10.244.1.7   zentra-ci-47674266329-worker   <none>           <none>
+pod/kube-state-metrics-85b56448fb-b7kqq   1/1     Running   0          53s   10.244.1.6   zentra-ci-47674266329-worker   <none>           <none>
+pod/prometheus-67fd5b6bd-2kh6x            1/1     Running   0          53s   10.244.1.8   zentra-ci-47674266329-worker   <none>           <none>
+
+NAME                         TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)    AGE   SELECTOR
+service/grafana              ClusterIP   10.96.254.238   <none>        3000/TCP   53s   app=grafana
+service/kube-state-metrics   ClusterIP   10.96.33.139    <none>        8080/TCP   53s   app=kube-state-metrics
+service/prometheus           ClusterIP   10.96.42.157    <none>        9090/TCP   53s   app=prometheus

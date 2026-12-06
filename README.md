@@ -17,7 +17,7 @@ La idea es tomar esta aplicación y automatizar sus pruebas, la construcción de
 | Kubernetes: Deployment, Service, Ingress y HPA | Demo desplegada; acceso por Ingress y escalado de 2 a 4 réplicas y vuelta a 2 comprobados. |
 | Provisionamiento y despliegue en CI | Terraform, despliegue, comprobaciones y limpieza automática validados en GitHub Actions. |
 | SAST y DAST | Semgrep y npm audit aprobados; ZAP ejecutado con advertencias documentadas. |
-| Prometheus y Grafana | Instalación y comprobaciones en curso. |
+| Prometheus y Grafana | Dashboard y tres fuentes de métricas comprobados localmente y en GitHub Actions. |
 | FinOps: límites, escalado y apagado de recursos | Requests, límites, HPA y limpieza automática del cluster de CI. El entorno local se elimina a demanda. |
 | Informe final en PDF o Google Docs | Pendiente. |
 
@@ -76,11 +76,12 @@ Los resultados están en [el log del build](evidence/docker/build.txt), [el arra
 
 ## Cómo funciona GitHub Actions
 
-El archivo [ci.yml](.github/workflows/ci.yml) define tres trabajos:
+El archivo [ci.yml](.github/workflows/ci.yml) define cuatro trabajos:
 
 1. **Tests and production build:** instala las dependencias con `npm ci`, corre las pruebas y compila. Se ejecuta en cada push y pull request.
-2. **Publish and verify GHCR image:** si el primero pasa y la rama es `main`, construye la imagen y la publica en GHCR. Después la descarga, levanta un contenedor temporal y comprueba las rutas y el usuario. Al terminar elimina ese contenedor.
-3. **Crear, desplegar y comprobar Kubernetes:** recibe el digest del trabajo anterior, crea un cluster de prueba con Terraform, despliega esa imagen y comprueba el Ingress, las réplicas, las métricas del HPA y el usuario de ejecución. Por último elimina el cluster. La [ejecución integrada del 6 de diciembre de 2026](https://github.com/danielmedinamauricio92-sketch/zentra-cicd-demo/actions/runs/47643921583) pasó los tres trabajos.
+2. **Revisar código y dependencias:** ejecuta Semgrep y npm audit en paralelo con las pruebas. Si encuentra hallazgos o falla la auditoría, bloquea la publicación.
+3. **Publish and verify GHCR image:** si los dos controles anteriores pasan y la rama es `main`, construye la imagen y la publica en GHCR. Después la descarga, levanta un contenedor temporal y comprueba las rutas y el usuario. Al terminar elimina ese contenedor.
+4. **Crear, desplegar y comprobar Kubernetes:** recibe el digest del trabajo anterior, crea un cluster de prueba con Terraform y despliega esa imagen. Comprueba Ingress, réplicas, HPA y usuario de ejecución; instala y valida Prometheus y Grafana; ejecuta DAST. Por último elimina el cluster, incluso si falla una comprobación.
 
 También se puede iniciar desde [Actions > Zentra CI](https://github.com/danielmedinamauricio92-sketch/zentra-cicd-demo/actions/workflows/ci.yml), con **Run workflow**. La publicación solo se habilita para `main`, tanto en pushes como en ejecuciones manuales. Las demás ramas y las pull requests no publican imágenes.
 
@@ -321,7 +322,7 @@ Primero creá el cluster con Terraform y desplegá la aplicación. Después, des
 ./scripts/verificar-monitoreo.ps1 -EvidenceDirectory .local/monitoring-check
 ```
 
-La instalación genera una contraseña aleatoria y crea el Secret `grafana-admin`. Guarda una copia local en `.local/grafana-admin-password`, carpeta excluida de Git. Si el Secret ya existe, reutiliza la contraseña. No subas ese archivo ni capturas que lo muestren.
+La instalación genera una contraseña aleatoria y crea el Secret `grafana-admin`. Guarda una copia local en `.local/grafana-admin-password`, carpeta excluida de Git. Si el Secret ya existe, reutiliza la contraseña. No subas ese archivo ni capturas que lo muestren. La primera descarga puede tardar varios minutos; el script espera hasta diez minutos por deployment. Se puede ajustar con `-TimeoutSeconds`.
 
 En una terminal, abrí el acceso local a Grafana:
 
@@ -341,7 +342,7 @@ Abrí [localhost:9090](http://localhost:9090) y consultá `up`. Deben aparecer l
 
 ### Comprobar los datos
 
-`verificar-monitoreo.ps1` envía 30 solicitudes al catálogo y una a una ruta inexistente. Después consulta la API de Prometheus hasta encontrar las tres fuentes UP, tráfico acumulado, tasa de solicitudes, latencia p95, al menos dos réplicas disponibles y métricas del HPA. También comprueba la salud de Grafana. Si faltan datos, falla.
+`verificar-monitoreo.ps1` envía 30 solicitudes al catálogo y una a una ruta inexistente. Mantiene un pequeño tráfico mientras consulta la API de Prometheus, hasta encontrar las tres fuentes UP, tráfico acumulado, tasa de solicitudes, latencia p95, al menos dos réplicas disponibles y métricas del HPA. También comprueba la salud de Grafana. Si faltan datos, falla.
 
 Para ver movimiento sostenido en los gráficos podés usar una carga corta:
 
@@ -350,6 +351,24 @@ node scripts/probar-escalado.mjs 60 4
 ```
 
 En CI se instala y comprueba este mismo monitoreo antes de DAST. Los resultados quedan en `monitoreo/metricas.json` dentro del artifact de despliegue. La contraseña, el kubeconfig y el estado de Terraform quedan fuera del artifact.
+
+### Evidencias del monitoreo local
+
+La comprobación del 6 de diciembre registró las tres fuentes UP, 110 solicitudes acumuladas, dos réplicas disponibles, dos deseadas por el HPA y la base de Grafana en estado `ok`. Son valores de esa comprobación, no objetivos de rendimiento. La latencia p95 es una estimación a partir de los buckets de Traefik.
+
+Los datos están en [metricas-local.json](evidence/monitoring/metricas-local.json) y el estado de los deployments, pods y servicios en [recursos-local.txt](evidence/monitoring/recursos-local.txt).
+
+![Dashboard de Grafana con fuentes, réplicas, reinicios y tráfico real](evidence/monitoring/grafana-resumen.jpg)
+
+![Tráfico por código HTTP y evolución de las réplicas](evidence/monitoring/grafana-trafico-y-replicas.jpg)
+
+![Las tres fuentes de Prometheus en estado UP](evidence/monitoring/prometheus-fuentes.jpg)
+
+Durante la instalación se corrigió la etiqueta usada por las consultas: Traefik exporta el Service como `zentra-zentra-http@kubernetes`, porque su puerto se llama `http`. La [primera ejecución](https://github.com/danielmedinamauricio92-sketch/zentra-cicd-demo/actions/runs/47673401651) falló al comprobar las métricas de tráfico. La limpieza se ejecutó igualmente y encontró [cero nodos restantes](evidence/monitoring/limpieza-tras-fallo.txt). También se amplió el tiempo para la primera descarga y se corrigió el guardado del listado de recursos en PowerShell.
+
+La [ejecución corregida](https://github.com/danielmedinamauricio92-sketch/zentra-cicd-demo/actions/runs/47674266329) pasó los cuatro trabajos. Su comprobación registró las tres fuentes UP, 39 solicitudes acumuladas, dos réplicas disponibles y dos deseadas por el HPA. Grafana respondió con su base en estado `ok`. Después pasaron DAST y la limpieza, que dejó cero nodos del cluster de CI.
+
+Las evidencias de CI están en [instalacion-ci.txt](evidence/monitoring/instalacion-ci.txt), [verificacion-ci.txt](evidence/monitoring/verificacion-ci.txt), [metricas-ci.json](evidence/monitoring/metricas-ci.json), [recursos-ci.txt](evidence/monitoring/recursos-ci.txt), [limpieza-ci.txt](evidence/monitoring/limpieza-ci.txt) y [ejecucion.json](evidence/monitoring/ejecucion.json). La muestra de [consumo local](evidence/monitoring/consumo-local.txt) permite revisar también el uso de recursos de los componentes.
 
 ### Almacenamiento y recursos
 
@@ -454,7 +473,7 @@ El paquete aparece como público y muestra las etiquetas de los commits publicad
 
 La auditoría completa de npm dio cero vulnerabilidades conocidas el 6 de diciembre de 2026. SAST y DAST se ejecutaron; las advertencias de DAST están documentadas arriba. Todavía no se hizo un análisis de vulnerabilidades de la imagen base.
 
-Falta conectar Prometheus y Grafana, revisar las medidas de FinOps y preparar el informe final.
+Falta revisar las medidas de FinOps y preparar el informe final.
 
 ## Entrega final
 

@@ -1,0 +1,4 @@
+NAME                                  CPU(cores)   MEMORY(bytes)   
+grafana-cc6dd4ff-bhwwv                29m          343Mi           
+kube-state-metrics-85b56448fb-wm7tj   1m           9Mi             
+prometheus-67fd5b6bd-vtzwt            7m           40Mi            

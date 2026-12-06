@@ -1,0 +1,34 @@
+namespace/monitoring created
+secret/grafana-admin created
+namespace/ingress-system unchanged
+serviceaccount/zentra-traefik unchanged
+clusterrole.rbac.authorization.k8s.io/zentra-traefik unchanged
+clusterrolebinding.rbac.authorization.k8s.io/zentra-traefik unchanged
+role.rbac.authorization.k8s.io/zentra-traefik unchanged
+rolebinding.rbac.authorization.k8s.io/zentra-traefik unchanged
+ingressclass.networking.k8s.io/zentra-traefik unchanged
+deployment.apps/zentra-traefik unchanged
+service/zentra-traefik unchanged
+service/zentra-traefik-metrics unchanged
+namespace/monitoring unchanged
+serviceaccount/kube-state-metrics created
+role.rbac.authorization.k8s.io/zentra-metrics created
+rolebinding.rbac.authorization.k8s.io/zentra-metrics created
+configmap/grafana-datasources-fh2mg8495c created
+configmap/grafana-providers-bh7gcc99m4 created
+configmap/prometheus-config-8g4956f47g created
+configmap/zentra-dashboard-27c87bkc8f created
+service/grafana created
+service/kube-state-metrics created
+service/prometheus created
+deployment.apps/grafana created
+deployment.apps/kube-state-metrics created
+deployment.apps/prometheus created
+deployment "zentra-traefik" successfully rolled out
+Waiting for deployment "kube-state-metrics" rollout to finish: 0 of 1 updated replicas are available...
+deployment "kube-state-metrics" successfully rolled out
+deployment "prometheus" successfully rolled out
+Waiting for deployment "grafana" rollout to finish: 0 of 1 updated replicas are available...
+deployment "grafana" successfully rolled out
+Monitoreo instalado. La contraseña de admin está en .local/grafana-admin-password.
+Abrir Grafana mediante port-forward en localhost:3001; no se publica por Ingress.

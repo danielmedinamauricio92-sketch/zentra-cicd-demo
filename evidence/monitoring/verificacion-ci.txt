@@ -1,0 +1,1 @@
+Tres fuentes de métricas UP; tráfico y latencia registrados; réplicas y HPA presentes; Grafana saludable.

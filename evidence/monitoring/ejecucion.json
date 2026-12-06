@@ -1,0 +1,56 @@
+{
+  "run_url": "https://github.com/danielmedinamauricio92-sketch/zentra-cicd-demo/actions/runs/47674266329",
+  "commit": "5a3706252547fc1b951ba00159f6eabbaeaae91c",
+  "conclusion": "success",
+  "created_at": "2026-12-06T16:38:27Z",
+  "updated_at": "2026-12-06T16:45:36Z",
+  "artifact": {
+    "id": 15998885535,
+    "name": "deployment-evidence-47674266329-1",
+    "digest": "sha256:0070e875094eada7f5730c47732ad6ef120328b2cf18f4d2fedbb0fcf753eae7"
+  },
+  "jobs": [
+    {
+      "name": "Tests and production build",
+      "conclusion": "success"
+    },
+    {
+      "name": "Revisar código y dependencias",
+      "conclusion": "success"
+    },
+    {
+      "name": "Publish and verify GHCR image",
+      "conclusion": "success"
+    },
+    {
+      "name": "Crear, desplegar y comprobar Kubernetes",
+      "conclusion": "success"
+    }
+  ],
+  "monitoring_steps": [
+    {
+      "name": "Instalar Prometheus y Grafana",
+      "conclusion": "success"
+    },
+    {
+      "name": "Comprobar la recolección de métricas",
+      "conclusion": "success"
+    },
+    {
+      "name": "Analizar el despliegue con OWASP ZAP",
+      "conclusion": "success"
+    },
+    {
+      "name": "Eliminar el cluster de prueba",
+      "conclusion": "success"
+    }
+  ],
+  "prior_failure": {
+    "run_url": "https://github.com/danielmedinamauricio92-sketch/zentra-cicd-demo/actions/runs/47673401651",
+    "commit": "39729ccfba6c22ade3255dbd5085b80ecbeed501",
+    "failed_step": "Comprobar la recolección de métricas",
+    "cleanup": "success",
+    "remaining_nodes": 0
+  },
+  "note": "Los archivos metricas-ci.json y recursos-ci.txt provienen del artifact. Las capturas y los archivos con sufijo local provienen del cluster kind-zentra-local."
+}
