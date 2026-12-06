@@ -1,0 +1,42 @@
+{
+  "run_url": "https://github.com/danielmedinamauricio92-sketch/zentra-cicd-demo/actions/runs/47646063677",
+  "commit": "5dbf60a12f93eb97cbe2a2f8d3e507f62f5136f4",
+  "status": "completed",
+  "conclusion": "success",
+  "created_at": "2026-12-06T11:51:49Z",
+  "updated_at": "2026-12-06T11:57:58Z",
+  "sast": {
+    "version": "1.188.0",
+    "ruleset": "p/owasp-top-ten",
+    "files_scanned": 19,
+    "findings": 0,
+    "errors": 0
+  },
+  "npm_audit": {
+    "vulnerabilities": 0
+  },
+  "dast": {
+    "version": "2.17.1",
+    "type": "baseline-passive",
+    "target": "http://127.0.0.1:8080",
+    "exit_code": 2,
+    "failed_rules": 0,
+    "warning_rule_ids": 3,
+    "passed_rules": 65,
+    "alerts": {
+      "high": 0,
+      "medium": 2,
+      "low": 3,
+      "informational": 2
+    }
+  },
+  "cleanup": {
+    "destroy_exit": 0,
+    "remaining_nodes": 0
+  },
+  "artifacts": {
+    "sast": 15986446119,
+    "deployment": 15986181962
+  },
+  "note": "Las capturas del visor corresponden a la corrección posterior 89b43cc; los informes corresponden al commit indicado arriba."
+}

@@ -16,7 +16,7 @@ La idea es tomar esta aplicación y automatizar sus pruebas, la construcción de
 | Terraform | Cluster creado con un módulo y variables; segundo plan sin cambios. |
 | Kubernetes: Deployment, Service, Ingress y HPA | Demo desplegada; acceso por Ingress y escalado de 2 a 4 réplicas y vuelta a 2 comprobados. |
 | Provisionamiento y despliegue en CI | Terraform, despliegue, comprobaciones y limpieza automática validados en GitHub Actions. |
-| SAST y DAST | Configuración incorporada; validación en curso. |
+| SAST y DAST | Semgrep y npm audit aprobados; ZAP ejecutado con advertencias documentadas. |
 | Prometheus y Grafana | Pendiente. |
 | FinOps: límites, escalado y apagado de recursos | Requests, límites, HPA y limpieza automática del cluster de CI. El entorno local se elimina a demanda. |
 | Informe final en PDF o Google Docs | Pendiente. |
@@ -316,6 +316,8 @@ DAST bloquea la ejecución si encuentra riesgo alto, errores del escáner o algu
 
 La aplicación envía CSP, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, Referrer-Policy y Permissions-Policy. La CSP conserva `unsafe-inline` para los scripts de hidratación de Next.js y los estilos del visor 3D. Es una limitación de esta demo estática; no debe confundirse con una política estricta basada en nonces. El entorno de prueba usa HTTP local y no demuestra una configuración TLS de producción.
 
+El visor también necesita `wasm-unsafe-eval` para decodificar las texturas y conexiones a URLs `blob:` generadas en el navegador. Se comprobó la carga del modelo con sus texturas después de incorporar la CSP.
+
 Los informes JSON y SARIF de SAST quedan en `sast-evidence-<run_id>-<intento>`. El HTML, JSON, log y código de salida de ZAP quedan en la carpeta `dast` del artifact de despliegue. Se conservan 30 días. Descargá el artifact y abrí `zap.html` para revisar cada alerta y las URLs afectadas.
 
 Para repetir la revisión de dependencias:
@@ -326,6 +328,28 @@ npm audit
 ```
 
 Para repetir los dos analizadores con el mismo entorno, ejecutá el workflow `Zentra CI` desde Actions en `main`. El trabajo de despliegue crea su propio cluster temporal, analiza la aplicación y lo elimina. El detalle de los comandos y las versiones está en [.github/workflows/ci.yml](.github/workflows/ci.yml).
+
+### Resultado y evidencias
+
+La [ejecución 47646063677](https://github.com/danielmedinamauricio92-sketch/zentra-cicd-demo/actions/runs/47646063677) aprobó los cuatro trabajos. Semgrep analizó 19 archivos y no encontró hallazgos ni errores; npm audit informó cero vulnerabilidades. ZAP terminó con código 2: cero reglas FAIL, tres identificadores de regla con advertencias y 65 reglas PASS.
+
+El JSON de ZAP separa los hallazgos con más detalle que el resumen del log:
+
+| Hallazgo | Riesgo | Revisión |
+| --- | --- | --- |
+| `script-src unsafe-inline` y `style-src unsafe-inline` | Medio: dos alertas | Limitación aceptada para la demo estática. Una política con nonces requiere cambiar la forma de renderizar. |
+| Falta de COEP, COOP y CORP | Bajo: tres alertas | El laboratorio no configura aislamiento completo entre orígenes. Queda pendiente para un despliegue de producción. |
+| Contenido almacenable y no almacenable | Informativo: dos alertas | Se revisó el contexto: catálogo público, recursos estáticos y rutas inexistentes; sin datos personales ni sesiones. |
+
+Los archivos públicos están en [evidence/security](evidence/security): [Semgrep](evidence/security/semgrep.json), [auditoría npm](evidence/security/npm-audit.json), [ZAP JSON](evidence/security/zap.json), [informe HTML para descargar y abrir](evidence/security/zap.html), [log](evidence/security/zap.txt) y [limpieza del cluster](evidence/security/limpieza.txt). No se eliminaron advertencias del informe para obtener un resultado aprobado.
+
+![Visor 3D con texturas después de aplicar la CSP](evidence/security/visor-con-csp.jpg)
+
+![Cuatro trabajos aprobados, incluido SAST](evidence/security/pipeline-aprobado.jpg)
+
+![Análisis ZAP y eliminación del cluster aprobados](evidence/security/dast-y-limpieza.jpg)
+
+Referencias: [CLI de Semgrep](https://semgrep.dev/docs/cli-reference), [ZAP Baseline y códigos de salida](https://www.zaproxy.org/docs/docker/baseline-scan/) y [CSP en Next.js](https://nextjs.org/docs/app/guides/content-security-policy).
 
 ## Capturas de las validaciones
 
@@ -367,9 +391,9 @@ El paquete aparece como público y muestra las etiquetas de los commits publicad
 
 ## Seguridad y tareas pendientes
 
-La auditoría completa de npm dio cero vulnerabilidades conocidas el 6 de diciembre de 2026. SAST y DAST están en validación. Todavía no se hizo un análisis de vulnerabilidades de la imagen base.
+La auditoría completa de npm dio cero vulnerabilidades conocidas el 6 de diciembre de 2026. SAST y DAST se ejecutaron; las advertencias de DAST están documentadas arriba. Todavía no se hizo un análisis de vulnerabilidades de la imagen base.
 
-Falta terminar la validación de SAST y DAST, conectar Prometheus y Grafana, revisar las medidas de FinOps y preparar el informe final.
+Falta conectar Prometheus y Grafana, revisar las medidas de FinOps y preparar el informe final.
 
 ## Entrega final
 

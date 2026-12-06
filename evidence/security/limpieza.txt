@@ -1,0 +1,4 @@
+Destroy complete! Resources: 1 destroyed.
+Cluster: zentra-ci-47646063677
+Nodos restantes: 0
+Código de salida de terraform destroy: 0

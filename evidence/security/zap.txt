@@ -1,0 +1,183 @@
+Unable to find image 'ghcr.io/zaproxy/zaproxy:2.17.1@sha256:d0fa70b1d435b883ed66ab97f8b50a5406dc75e9fbaeef80a8884293c8f9437c' locally
+ghcr.io/zaproxy/zaproxy@sha256:d0fa70b1d435b883ed66ab97f8b50a5406dc75e9fbaeef80a8884293c8f9437c: Pulling from zaproxy/zaproxy
+b1dd3d113aab: Pulling fs layer
+866dd595acba: Pulling fs layer
+49e30b9de785: Pulling fs layer
+94673a336890: Pulling fs layer
+5d1201b59587: Pulling fs layer
+d62dc27e0abd: Pulling fs layer
+4f4fb700ef54: Pulling fs layer
+bdfa679b8853: Pulling fs layer
+225d49f06b31: Pulling fs layer
+313bf7c2be6a: Pulling fs layer
+4daaf3f33148: Pulling fs layer
+585a37dd2ff3: Pulling fs layer
+cc245033826d: Pulling fs layer
+425333ba0ad4: Pulling fs layer
+a146975d2433: Pulling fs layer
+03b4a5a08121: Pulling fs layer
+de1ac0a49583: Pulling fs layer
+30fc3c614b48: Pulling fs layer
+885fbf6326ca: Pulling fs layer
+b9c515a22848: Pulling fs layer
+585a37dd2ff3: Waiting
+cc245033826d: Waiting
+425333ba0ad4: Waiting
+30fc3c614b48: Waiting
+885fbf6326ca: Waiting
+a146975d2433: Waiting
+94673a336890: Waiting
+5d1201b59587: Waiting
+b9c515a22848: Waiting
+bdfa679b8853: Waiting
+4f4fb700ef54: Waiting
+d62dc27e0abd: Waiting
+4daaf3f33148: Waiting
+313bf7c2be6a: Waiting
+03b4a5a08121: Waiting
+de1ac0a49583: Waiting
+49e30b9de785: Verifying Checksum
+49e30b9de785: Download complete
+b1dd3d113aab: Verifying Checksum
+b1dd3d113aab: Download complete
+94673a336890: Verifying Checksum
+94673a336890: Download complete
+5d1201b59587: Download complete
+d62dc27e0abd: Verifying Checksum
+d62dc27e0abd: Download complete
+4f4fb700ef54: Verifying Checksum
+4f4fb700ef54: Download complete
+bdfa679b8853: Verifying Checksum
+bdfa679b8853: Download complete
+313bf7c2be6a: Verifying Checksum
+313bf7c2be6a: Download complete
+b1dd3d113aab: Pull complete
+4daaf3f33148: Verifying Checksum
+4daaf3f33148: Download complete
+866dd595acba: Verifying Checksum
+866dd595acba: Download complete
+585a37dd2ff3: Download complete
+cc245033826d: Verifying Checksum
+cc245033826d: Download complete
+225d49f06b31: Verifying Checksum
+225d49f06b31: Download complete
+425333ba0ad4: Verifying Checksum
+425333ba0ad4: Download complete
+a146975d2433: Verifying Checksum
+a146975d2433: Download complete
+de1ac0a49583: Verifying Checksum
+de1ac0a49583: Download complete
+03b4a5a08121: Verifying Checksum
+03b4a5a08121: Download complete
+30fc3c614b48: Verifying Checksum
+30fc3c614b48: Download complete
+885fbf6326ca: Verifying Checksum
+885fbf6326ca: Download complete
+b9c515a22848: Verifying Checksum
+b9c515a22848: Download complete
+866dd595acba: Pull complete
+49e30b9de785: Pull complete
+94673a336890: Pull complete
+5d1201b59587: Pull complete
+d62dc27e0abd: Pull complete
+4f4fb700ef54: Pull complete
+bdfa679b8853: Pull complete
+225d49f06b31: Pull complete
+313bf7c2be6a: Pull complete
+4daaf3f33148: Pull complete
+585a37dd2ff3: Pull complete
+cc245033826d: Pull complete
+425333ba0ad4: Pull complete
+a146975d2433: Pull complete
+03b4a5a08121: Pull complete
+de1ac0a49583: Pull complete
+30fc3c614b48: Pull complete
+885fbf6326ca: Pull complete
+b9c515a22848: Pull complete
+Digest: sha256:d0fa70b1d435b883ed66ab97f8b50a5406dc75e9fbaeef80a8884293c8f9437c
+Status: Downloaded newer image for ghcr.io/zaproxy/zaproxy@sha256:d0fa70b1d435b883ed66ab97f8b50a5406dc75e9fbaeef80a8884293c8f9437c
+Using the Automation Framework
+Total of 39 URLs
+PASS: Vulnerable JS Library (Powered by Retire.js) [10003]
+PASS: In Page Banner Information Leak [10009]
+PASS: Cookie No HttpOnly Flag [10010]
+PASS: Cookie Without Secure Flag [10011]
+PASS: Re-examine Cache-control Directives [10015]
+PASS: Cross-Domain JavaScript Source File Inclusion [10017]
+PASS: Content-Type Header Missing [10019]
+PASS: Anti-clickjacking Header [10020]
+PASS: X-Content-Type-Options Header Missing [10021]
+PASS: Information Disclosure - Debug Error Messages [10023]
+PASS: Information Disclosure - Sensitive Information in URL [10024]
+PASS: Information Disclosure - Sensitive Information in HTTP Referrer Header [10025]
+PASS: HTTP Parameter Override [10026]
+PASS: Information Disclosure - Suspicious Comments [10027]
+PASS: Off-site Redirect [10028]
+PASS: Cookie Poisoning [10029]
+PASS: User Controllable Charset [10030]
+PASS: User Controllable HTML Element Attribute (Potential XSS) [10031]
+PASS: Viewstate [10032]
+PASS: Directory Browsing [10033]
+PASS: Heartbleed OpenSSL Vulnerability (Indicative) [10034]
+PASS: Strict-Transport-Security Header [10035]
+PASS: HTTP Server Response Header [10036]
+PASS: Server Leaks Information via "X-Powered-By" HTTP Response Header Field(s) [10037]
+PASS: Content Security Policy (CSP) Header Not Set [10038]
+PASS: X-Backend-Server Header Information Leak [10039]
+PASS: Secure Pages Include Mixed Content [10040]
+PASS: HTTP to HTTPS Insecure Transition in Form Post [10041]
+PASS: HTTPS to HTTP Insecure Transition in Form Post [10042]
+PASS: User Controllable JavaScript Event (XSS) [10043]
+PASS: Big Redirect Detected (Potential Sensitive Information Leak) [10044]
+PASS: Retrieved from Cache [10050]
+PASS: X-ChromeLogger-Data (XCOLD) Header Information Leak [10052]
+PASS: Cookie without SameSite Attribute [10054]
+PASS: X-Debug-Token Information Leak [10056]
+PASS: Username Hash Found [10057]
+PASS: X-AspNet-Version Response Header [10061]
+PASS: PII Disclosure [10062]
+PASS: Permissions Policy Header Not Set [10063]
+PASS: Timestamp Disclosure [10096]
+PASS: Hash Disclosure [10097]
+PASS: Cross-Domain Misconfiguration [10098]
+PASS: Source Code Disclosure [10099]
+PASS: Weak Authentication Method [10105]
+PASS: Reverse Tabnabbing [10108]
+PASS: Modern Web Application [10109]
+PASS: Dangerous JS Functions [10110]
+PASS: Authentication Request Identified [10111]
+PASS: Session Management Response Identified [10112]
+PASS: Verification Request Identified [10113]
+PASS: Script Served From Malicious Domain (polyfill) [10115]
+PASS: ZAP is Out of Date [10116]
+PASS: Absence of Anti-CSRF Tokens [10202]
+PASS: Private IP Disclosure [2]
+PASS: Server Side Technology Version with Known Vulnerabilities [20020]
+PASS: Session ID in URL Rewrite [3]
+PASS: Script Passive Scan Rules [50001]
+PASS: Stats Passive Scan Rule [50003]
+PASS: Insecure JSF ViewState [90001]
+PASS: Java Serialization Object [90002]
+PASS: Sub Resource Integrity Attribute Missing [90003]
+PASS: Charset Mismatch [90011]
+PASS: Application Error Disclosure [90022]
+PASS: WSDL File Detection [90030]
+PASS: Loosely Scoped Cookie [90033]
+WARN-NEW: Non-Storable Content [10049] x 4 
+	http://127.0.0.1:8080/sitemap.xml (404 Not Found)
+	http://127.0.0.1:8080/ (200 OK)
+	http://127.0.0.1:8080/vista-3d (200 OK)
+	http://127.0.0.1:8080/zapatillas/z0 (200 OK)
+WARN-NEW: CSP: script-src unsafe-inline [10055] x 10 
+	http://127.0.0.1:8080 (200 OK)
+	http://127.0.0.1:8080/robots.txt (404 Not Found)
+	http://127.0.0.1:8080/sitemap.xml (404 Not Found)
+	http://127.0.0.1:8080/vista-3d (200 OK)
+	http://127.0.0.1:8080/zapatillas/z0 (200 OK)
+WARN-NEW: Cross-Origin-Embedder-Policy Header Missing or Invalid [90004] x 12 
+	http://127.0.0.1:8080 (200 OK)
+	http://127.0.0.1:8080/ (200 OK)
+	http://127.0.0.1:8080/vista-3d (200 OK)
+	http://127.0.0.1:8080/zapatillas/z0 (200 OK)
+	http://127.0.0.1:8080 (200 OK)
+FAIL-NEW: 0	FAIL-INPROG: 0	WARN-NEW: 3	WARN-INPROG: 0	INFO: 0	IGNORE: 0	PASS: 65
